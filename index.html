@@ -175,6 +175,17 @@ function shuffle(arr){
   }
   return a;
 }
+function shuffleQuestion(q){
+  const copy = Object.assign({}, q, { opciones: q.opciones.slice() });
+  const items = copy.opciones.map((t,i)=>({t, ok:i===copy.correcta}));
+  for(let i=items.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [items[i],items[j]]=[items[j],items[i]];
+  }
+  copy.opciones = items.map(x=>x.t);
+  copy.correcta = items.findIndex(x=>x.ok);
+  return copy;
+}
 function qById(id){ return DATA.questions.find(q=>q.id===id); }
 function topicTitle(id){ const t=DATA.theory.find(x=>x.id===id); return t?t.titulo:("Tema "+id); }
 
@@ -244,7 +255,7 @@ function pickQuizQuestions(nivel, mode){
   }
   // unique by id
   const seen = new Set();
-  return mixed.filter(q=>{ if(seen.has(q.id)) return false; seen.add(q.id); return true; });
+  return mixed.filter(q=>{ if(seen.has(q.id)) return false; seen.add(q.id); return true; }).map(shuffleQuestion);
 }
 
 function setNav(name){
@@ -302,7 +313,7 @@ function renderHome(){
         <div class="stat"><b>${pct()}%</b><small>Aciertos</small></div>
         <div class="stat"><b>${errCount}</b><small>Por repas</small></div>
       </div>
-      <p class="chip" style="margin:10px 0 0">Temas tocados: ${Object.keys(S.byTopic).length}/24 · Recuperadas: ${recovered}</p>
+      <p class="chip" style="margin:10px 0 0">Versión 5 · Temas tocados: ${Object.keys(S.byTopic).length}/24 · Recuperadas: ${recovered}</p>
     </div>
     <div class="grid">
       <button class="menu-btn" data-go="theory"><span class="ic">📘</span><strong>Apuntes y teoría</strong><span>Explicaciones simples con ejemplos</span></button>
@@ -328,7 +339,7 @@ function renderTheoryList(){
 
 function renderTheoryDetail(){
   const t = DATA.theory.find(x=>x.id===theoryId);
-  const mini = shuffle(DATA.questions.filter(q=>q.tema===t.id)).slice(0,3);
+  const mini = shuffle(DATA.questions.filter(q=>q.tema===t.id)).slice(0,3).map(shuffleQuestion);
   shell(t.titulo,"theory",`
     <div class="card theory">
       <div class="theory-illu">${t.icono}</div>
@@ -481,7 +492,7 @@ function renderExamSetup(){
     </div>
   `,"exam");
   $("#startExam").onclick=()=>{
-    const list = shuffle(DATA.questions).slice(0,20);
+    const list = shuffle(DATA.questions).slice(0,20).map(shuffleQuestion);
     exam = { list, i:0, answers: Array(20).fill(null) };
     view="examPlay"; render();
   };
@@ -555,7 +566,7 @@ function renderExamResult(){
   };
   // fix retry
   $("#retry").onclick=()=>{
-    const list = shuffle(DATA.questions).slice(0,20);
+    const list = shuffle(DATA.questions).slice(0,20).map(shuffleQuestion);
     exam = { list, i:0, answers: Array(20).fill(null) };
     view="examPlay"; render();
   };
@@ -683,6 +694,21 @@ nav.querySelectorAll("button").forEach(b=>{
 
 render();
 </script>
-<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('./sw.js').catch(function(){})})}</script>
+<script>
+(function(){
+  var V='fq-v5';
+  if('serviceWorker' in navigator){
+    navigator.serviceWorker.getRegistrations().then(function(rs){
+      return Promise.all(rs.map(function(r){ return r.unregister(); }));
+    }).then(function(){
+      if (caches && caches.keys) {
+        return caches.keys().then(function(keys){ return Promise.all(keys.map(function(k){ return caches.delete(k); })); });
+      }
+    }).then(function(){
+      return navigator.serviceWorker.register('./sw.js?v=5');
+    }).catch(function(){});
+  }
+})();
+</script>
 </body>
 </html>
