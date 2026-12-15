@@ -1,0 +1,13 @@
+{
+  "name": "MI FISICO-QUIMICA",
+  "short_name": "FisicoQuimica",
+  "description": "App educativa para estudiar Fisico-Quimica desde cero",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#e8f4f2",
+  "theme_color": "#0f766e",
+  "lang": "es",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

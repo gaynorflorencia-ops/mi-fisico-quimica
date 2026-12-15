@@ -1,0 +1,694 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<meta name="theme-color" content="#0f766e"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="description" content="MI FÍSICO-QUÍMICA — app educativa para estudiar desde cero"/>
+<title>MI FÍSICO-QUÍMICA</title>
+<link rel="manifest" href="manifest.json"/>
+<link rel="apple-touch-icon" href="icon.svg"/>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧪</text></svg>"/>
+<style>
+:root{
+  --bg:#e8f4f2;--bg2:#f7fbfa;--card:#ffffff;--ink:#1a2e2a;--muted:#5a736c;
+  --brand:#0f766e;--brand2:#14b8a6;--accent:#ea580c;--ok:#15803d;--bad:#b91c1c;
+  --line:#c5ddd8;--shadow:0 8px 28px rgba(15,118,110,.12);
+  --radius:18px;--safe:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;font-family:"Segoe UI",system-ui,sans-serif;background:linear-gradient(165deg,#d8f3ef 0%,#eef6ff 45%,#fff7ed 100%);color:var(--ink);min-height:100%}
+body{padding-bottom:calc(84px + var(--safe))}
+button{font:inherit;cursor:pointer;border:none}
+.app{max-width:720px;margin:0 auto;padding:16px}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.logo{width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,var(--brand),var(--brand2));display:grid;place-items:center;color:#fff;font-size:22px;box-shadow:var(--shadow)}
+.brand h1{margin:0;font-size:1.25rem;letter-spacing:.02em}
+.brand p{margin:2px 0 0;color:var(--muted);font-size:.85rem}
+.progress-wrap{background:#fff;border:1px solid var(--line);border-radius:999px;height:14px;overflow:hidden;margin:10px 0 18px;box-shadow:inset 0 1px 3px rgba(0,0,0,.06)}
+.progress-bar{height:100%;width:0%;background:linear-gradient(90deg,var(--brand),var(--brand2),#f97316);transition:width .35s ease}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);margin-bottom:14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:520px){.grid{grid-template-columns:1fr}}
+.menu-btn{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;padding:16px;border-radius:16px;background:linear-gradient(180deg,#fff,#f3fffc);border:1px solid var(--line);min-height:96px;transition:transform .15s,box-shadow .15s}
+.menu-btn:active{transform:scale(.98)}
+.menu-btn .ic{font-size:1.6rem}
+.menu-btn strong{font-size:1rem}
+.menu-btn span{color:var(--muted);font-size:.82rem;line-height:1.3}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{background:#f0fdfa;border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center}
+.stat b{display:block;font-size:1.2rem;color:var(--brand)}
+.stat small{color:var(--muted)}
+.nav{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 6px calc(8px + var(--safe));z-index:40}
+.nav button{background:transparent;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.68rem;min-width:56px;padding:6px}
+.nav button.on{color:var(--brand);font-weight:700}
+.nav .ic{font-size:1.25rem}
+.hidden{display:none!important}
+.view-title{display:flex;align-items:center;gap:10px;margin:0 0 12px}
+.view-title h2{margin:0;font-size:1.15rem}
+.back{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-weight:600}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--brand);color:#fff;border-radius:14px;padding:14px 18px;font-weight:700;font-size:1rem;width:100%;margin-top:10px;box-shadow:0 6px 16px rgba(15,118,110,.25)}
+.btn:disabled{opacity:.45}
+.btn.secondary{background:#fff;color:var(--brand);border:2px solid var(--brand);box-shadow:none}
+.btn.accent{background:var(--accent);box-shadow:0 6px 16px rgba(234,88,12,.25)}
+.btn.ok{background:var(--ok)}
+.btn.bad{background:var(--bad)}
+.topic{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:12px;border-radius:14px;border:1px solid var(--line);background:#fff;margin-bottom:8px}
+.topic .ic{font-size:1.5rem}
+.topic small{color:var(--muted)}
+.badge{display:inline-block;background:#ccfbf1;color:#115e59;border-radius:999px;padding:2px 8px;font-size:.75rem;font-weight:700}
+.pill{display:inline-block;border-radius:999px;padding:4px 10px;font-size:.75rem;font-weight:700;background:#ffedd5;color:#9a3412}
+.q-meta{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.q-text{font-size:1.15rem;font-weight:700;line-height:1.35;margin:0 0 14px}
+.opt{width:100%;text-align:left;padding:14px;border-radius:14px;border:2px solid var(--line);background:#fff;margin-bottom:8px;font-size:1rem;display:flex;gap:10px;align-items:flex-start}
+.opt .letter{min-width:28px;height:28px;border-radius:8px;background:#f0fdfa;color:var(--brand);display:grid;place-items:center;font-weight:800}
+.opt.selected{border-color:var(--brand);background:#f0fdfa}
+.opt.correct{border-color:var(--ok);background:#dcfce7}
+.opt.wrong{border-color:var(--bad);background:#fee2e2}
+.feedback{border-radius:14px;padding:12px;margin-top:8px;font-size:.95rem;line-height:1.4}
+.feedback.ok{background:#dcfce7;color:#14532d}
+.feedback.bad{background:#fee2e2;color:#7f1d1d}
+.theory-illu{height:120px;border-radius:16px;margin:8px 0 14px;display:grid;place-items:center;font-size:3rem;background:linear-gradient(135deg,#ccfbf1,#e0f2fe,#ffedd5)}
+.theory h3{margin:14px 0 6px;font-size:1rem;color:var(--brand)}
+.theory p{margin:0;line-height:1.5;color:#243b36}
+.flash{perspective:1000px;min-height:220px;margin:12px 0}
+.flash-inner{position:relative;width:100%;min-height:220px;transform-style:preserve-3d;transition:transform .45s;cursor:pointer}
+.flash-inner.flipped{transform:rotateY(180deg)}
+.flash-face{position:absolute;inset:0;backface-visibility:hidden;border-radius:18px;border:1px solid var(--line);background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center;box-shadow:var(--shadow)}
+.flash-face.back{transform:rotateY(180deg);background:linear-gradient(180deg,#f0fdfa,#fff)}
+.flash-face .cat{color:var(--muted);font-size:.8rem;margin-bottom:8px}
+.flash-face .big{font-size:1.6rem;font-weight:800}
+.row{display:flex;gap:8px}
+.row .btn{flex:1}
+.list-item{padding:12px;border:1px solid var(--line);border-radius:12px;background:#fff;margin-bottom:8px}
+.list-item strong{display:block;margin-bottom:4px}
+.bar-tema{height:10px;background:#e2e8f0;border-radius:999px;overflow:hidden;margin-top:6px}
+.bar-tema>i{display:block;height:100%;background:var(--brand)}
+.empty{color:var(--muted);text-align:center;padding:24px 8px}
+.exam-score{font-size:2.4rem;font-weight:800;color:var(--brand);text-align:center}
+.chip{font-size:.8rem;color:var(--muted)}
+.select-nivel{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 12px}
+.select-nivel button{padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:#fff;font-weight:700}
+.select-nivel button.on{border-color:var(--brand);background:#ccfbf1;color:#115e59}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<nav class="nav" id="nav">
+  <button data-go="home" class="on"><span class="ic">🏠</span>Inicio</button>
+  <button data-go="theory"><span class="ic">📘</span>Apuntes</button>
+  <button data-go="quiz"><span class="ic">🎮</span>Practicar</button>
+  <button data-go="exam"><span class="ic">📝</span>Examen</button>
+  <button data-go="progress"><span class="ic">📊</span>Progreso</button>
+</nav>
+<script>
+const DATA = {"theory":[{"id":1,"titulo":"La materia: definición, masa y volumen","icono":"🧱","explicacion":"La materia es todo lo que ocupa un lugar en el espacio y tiene masa. Una silla, el agua, el aire y tu cuerpo son materia. La masa es la cantidad de materia que tiene un objeto (se mide en kilogramos). El volumen es el espacio que ocupa (se mide en litros o metros cúbicos).","ejemplo":"Una botella de agua de 1 litro: la masa es el peso del agua (cerca de 1 kg) y el volumen es 1 litro. Una pelota de playa puede ocupar mucho volumen pero tener poca masa.","resumen":"Materia = tiene masa y ocupa espacio. Masa = cuánta materia hay. Volumen = cuánto espacio ocupa.","ilustracion":"caja"},{"id":2,"titulo":"Estados de la materia","icono":"🧊","explicacion":"La materia puede presentarse en tres estados principales: sólido (forma y volumen fijos, como un lápiz), líquido (volumen fijo pero forma variable, como el jugo) y gaseoso (ni forma ni volumen fijos, como el aire).","ejemplo":"El agua es el ejemplo perfecto: hielo (sólido), agua del vaso (líquido) y vapor de la ducha (gaseoso).","resumen":"Sólido: forma y volumen fijos. Líquido: volumen fijo, forma variable. Gas: forma y volumen variables.","ilustracion":"estados"},{"id":3,"titulo":"Partículas y su movimiento","icono":"⚛️","explicacion":"Toda la materia está hecha de partículas pequeñísimas. En un sólido, las partículas están muy juntas y solo vibran. En un líquido, se mueven más y se deslizan. En un gas, están lejos y se mueven muy rápido.","ejemplo":"Si abrís un perfume en una esquina de la habitación, el olor llega a toda la pieza porque las partículas del gas se mueven y se mezclan con el aire.","resumen":"Sólido: partículas juntas, vibran. Líquido: se deslizan. Gas: libres y rápidas.","ilustracion":"particulas"},{"id":4,"titulo":"Cambios de estado","icono":"🔥","explicacion":"Cuando cambia la temperatura, la materia puede cambiar de estado. Fusión: sólido → líquido (hielo que se derrite). Solidificación: líquido → sólido (agua que se congela). Vaporización: líquido → gas (agua que hierve). Condensación: gas → líquido (rocío en el vaso frío).","ejemplo":"En la cocina: el hielo del freezer se derrite (fusión). El agua de la olla hierve y se hace vapor (vaporización). El vapor se pega en la tapa fría y vuelve a gotas (condensación).","resumen":"Fusión = derretir. Solidificación = congelar. Vaporización = evaporar/hervir. Condensación = vapor a líquido.","ilustracion":"cambios"},{"id":5,"titulo":"Temperatura y calor","icono":"🌡️","explicacion":"La temperatura indica qué tan caliente o frío está algo: mide el movimiento promedio de las partículas. El calor es la energía que se transfiere de un cuerpo más caliente a uno más frío. No son lo mismo: temperatura es “qué tan caliente”, calor es “energía que se pasa”.","ejemplo":"Una cucharita de café hirviendo y una olla llena pueden estar a la misma temperatura, pero la olla tiene mucho más calor (más energía) porque hay más agua caliente.","resumen":"Temperatura = medida de “qué tan caliente”. Calor = energía que se transfiere.","ilustracion":"calor"},{"id":6,"titulo":"Termómetros y escalas","icono":"📏","explicacion":"El termómetro mide la temperatura. Escalas comunes: Celsius (°C) — la que usamos a diario; Kelvin (K) — usada en ciencias (0 K es el cero absoluto). En Celsius, el agua congela a 0 °C y hierve a 100 °C. Para pasar a Kelvin: K = °C + 273.","ejemplo":"Si afuera hay 25 °C, en Kelvin es 25 + 273 = 298 K. Tu cuerpo sano está cerca de 37 °C.","resumen":"Celsius (°C) para la vida diaria. Kelvin (K) en ciencia. K = °C + 273.","ilustracion":"termo"},{"id":7,"titulo":"Unidades de medida","icono":"⚖️","explicacion":"Usamos unidades para medir. Kilogramo (kg) = masa. Litro (L) = volumen de líquidos. Kelvin (K) = temperatura. Newton (N) = fuerza (por ejemplo, el peso). Es importante usar la unidad correcta para cada magnitud.","ejemplo":"Una bolsa de azúcar de 1 kg (masa). Una botella de 2 L (volumen). Empujar una puerta con una fuerza de varios newtons.","resumen":"kg = masa. L = volumen. K = temperatura. N = fuerza.","ilustracion":"unidades"},{"id":8,"titulo":"Instrumentos de medición","icono":"🔬","explicacion":"Balanza: mide masa. Probeta: mide volumen de líquidos (tubo graduado). Termómetro: mide temperatura. Dinamómetro: mide fuerzas (tiene un resorte).","ejemplo":"En el laboratorio: pesás azúcar con la balanza, medís agua con la probeta, mirás la temperatura del agua con el termómetro y medís una fuerza con el dinamómetro.","resumen":"Balanza→masa. Probeta→volumen. Termómetro→temperatura. Dinamómetro→fuerza.","ilustracion":"instrumentos"},{"id":9,"titulo":"Densidad","icono":"📦","explicacion":"La densidad indica cuánta masa hay en un cierto volumen. Fórmula: Densidad = masa ÷ volumen (D = m / V). Si un objeto es más denso que el agua, se hunde; si es menos denso, flota.","ejemplo":"Un corcho flota porque su densidad es menor que la del agua. Una piedra se hunde porque es más densa. Aceite sobre agua: el aceite es menos denso.","resumen":"D = masa / volumen. Más denso que el agua → se hunde. Menos denso → flota.","ilustracion":"densidad"},{"id":10,"titulo":"Conductores y aislantes eléctricos","icono":"⚡","explicacion":"Un conductor eléctrico deja pasar la corriente (metales como cobre, aluminio). Un aislante no la deja pasar fácilmente (plástico, goma, madera seca, vidrio). Por eso los cables tienen metal adentro y plástico afuera.","ejemplo":"El cable del cargador: cobre adentro (conductor) y plástico afuera (aislante) para que no te dé corriente al tocarlo.","resumen":"Conductor = deja pasar electricidad (metales). Aislante = no la deja pasar (plástico, goma).","ilustracion":"electrico"},{"id":11,"titulo":"Conductores y aislantes térmicos","icono":"🧣","explicacion":"Un conductor térmico deja pasar el calor fácilmente (metales). Un aislante térmico dificulta el paso del calor (madera, plástico, lana, telgopor). Por eso las ollas son de metal y las asas de plástico o madera.","ejemplo":"La cuchara de metal en la sopa caliente se calienta rápido. Una cuchara de madera casi no se calienta. El buzo de lana te abriga porque es aislante.","resumen":"Conductor térmico = pasa el calor (metales). Aislante = lo frena (lana, madera, plástico).","ilustracion":"termico"},{"id":12,"titulo":"Cambios físicos y químicos","icono":"🔄","explicacion":"Cambio físico: cambia la forma o el estado, pero la sustancia sigue siendo la misma (romper papel, derretir hielo). Cambio químico: se forma una sustancia nueva (quemar papel, oxidar hierro, cocinar un huevo).","ejemplo":"Derretir chocolate es físico (sigue siendo chocolate). Hornear un bizcochuelo es químico (ya no podés volver a los ingredientes originales fácilmente).","resumen":"Físico = misma sustancia. Químico = sustancia nueva.","ilustracion":"cambiosfq"},{"id":13,"titulo":"Átomos y estructura atómica","icono":"🔵","explicacion":"El átomo es la unidad básica de la materia. Tiene un núcleo en el centro (con protones y neutrones) y electrones que se mueven alrededor. Casi toda la masa está en el núcleo; los electrones son muy livianos.","ejemplo":"Si el núcleo fuera una pelota de fútbol en el centro de una cancha, los electrones estarían dando vueltas cerca de las tribunas: el átomo es casi todo espacio vacío.","resumen":"Átomo = núcleo (protones + neutrones) + electrones alrededor.","ilustracion":"atomo"},{"id":14,"titulo":"Protones, neutrones y electrones","icono":"➕","explicacion":"Protón: carga positiva (+), en el núcleo. Neutrón: sin carga (neutral), en el núcleo. Electrón: carga negativa (−), alrededor del núcleo. En un átomo neutro hay igual cantidad de protones y electrones.","ejemplo":"Pensá en imanes: positivo y negativo se atraen. Los electrones (−) se sienten atraídos por los protones (+) del núcleo.","resumen":"Protón (+), neutrón (0), electrón (−). Neutro: mismos protones que electrones.","ilustracion":"particulas2"},{"id":15,"titulo":"Número atómico","icono":"#️⃣","explicacion":"El número atómico es la cantidad de protones de un átomo. Identifica al elemento: el hidrógeno tiene 1, el carbono 6, el oxígeno 8. Si cambia el número de protones, cambia el elemento.","ejemplo":"Oxígeno = 8 protones (número atómico 8). Carbono = 6. Por eso O y C son elementos distintos.","resumen":"Número atómico = cantidad de protones = identidad del elemento.","ilustracion":"numero"},{"id":16,"titulo":"Elementos químicos y símbolos","icono":"🧪","explicacion":"Un elemento es una sustancia hecha de un solo tipo de átomo. Cada uno tiene un símbolo: H (hidrógeno), O (oxígeno), C (carbono), Na (sodio), Cl (cloro), Fe (hierro). El símbolo puede ser una o dos letras; la primera siempre mayúscula.","ejemplo":"En la tabla periódica ves H, O, C, N, Fe… El agua no es un elemento: está hecha de H y O.","resumen":"Elemento = un solo tipo de átomo. Símbolo = abreviatura (H, O, Na, Fe).","ilustracion":"elementos"},{"id":17,"titulo":"Sustancias puras, elementos y compuestos","icono":"💎","explicacion":"Sustancia pura: tiene composición fija (solo un tipo de materia). Puede ser elemento (un solo tipo de átomo, como O₂) o compuesto (átomos de distintos elementos unidos, como H₂O). El agua pura es un compuesto.","ejemplo":"Oro = elemento puro. Agua destilada = compuesto puro. El jugo de naranja NO es puro: es una mezcla.","resumen":"Pura = composición fija. Elemento = un tipo de átomo. Compuesto = distintos átomos unidos.","ilustracion":"puras"},{"id":18,"titulo":"Mezclas homogéneas y heterogéneas","icono":"🥗","explicacion":"Mezcla: se combinan sustancias sin formar una nueva (se pueden separar). Homogénea: se ve uniforme (agua con azúcar, aire). Heterogénea: se distinguen partes (ensalada, arena con agua, aceite con agua).","ejemplo":"El té con azúcar bien disuelto es homogéneo. Una ensalada de tomate y lechuga es heterogénea: ves cada parte.","resumen":"Homogénea = se ve igual en todas partes. Heterogénea = se ven distintas partes.","ilustracion":"mezclas"},{"id":19,"titulo":"Fórmulas químicas","icono":"💧","explicacion":"Una fórmula indica qué átomos hay y cuántos. H₂O = 2 hidrógenos y 1 oxígeno (agua). CO₂ = 1 carbono y 2 oxígenos (dióxido de carbono). O₂ = 2 oxígenos (oxígeno del aire). NaCl = sodio y cloro (sal de mesa).","ejemplo":"Cuando escribís H₂O, el ₂ chiquito dice “dos átomos de hidrógeno”. En la sal NaCl hay un sodio y un cloro.","resumen":"H₂O agua, CO₂ dióxido de carbono, O₂ oxígeno, NaCl sal.","ilustracion":"formulas"},{"id":20,"titulo":"Ácidos, bases y pH","icono":"🍋","explicacion":"El pH mide si algo es ácido, neutro o básico (alcalino), de 0 a 14. pH 7 = neutro (agua pura). Menor a 7 = ácido (limón, vinagre). Mayor a 7 = base (jabón, bicarbonato). Los ácidos suelen ser ácidos al gusto; las bases, amargas o resbalosas.","ejemplo":"El jugo de limón es ácido (pH bajo). El jabón de manos es básico (pH alto). El agua pura está en el medio (7).","resumen":"pH < 7 ácido. pH = 7 neutro. pH > 7 base.","ilustracion":"ph"},{"id":21,"titulo":"Tipos de energía","icono":"✨","explicacion":"Energía cinética: la del movimiento (una pelota rodando). Potencial: guardada por posición o estado (una pelota arriba de una mesa). Térmica: relacionada con el calor. Solar: la que llega del Sol.","ejemplo":"En una montaña rusa: arriba tenés mucha potencial; al bajar se convierte en cinética. El Sol calienta tu cara: energía solar que se siente como térmica.","resumen":"Cinética = movimiento. Potencial = guardada. Térmica = calor. Solar = del Sol.","ilustracion":"energia"},{"id":22,"titulo":"Energías renovables","icono":"🌱","explicacion":"Las renovables se renuevan de forma natural y no se agotan como el petróleo: solar (Sol), eólica (viento), hidroeléctrica (agua en movimiento), geotérmica (calor de la Tierra), biomasa (materia orgánica).","ejemplo":"Los paneles en el techo usan energía solar. Los molinos de viento usan energía eólica. Una represa usa el agua del río.","resumen":"Renovables: solar, eólica, hidroeléctrica, geotérmica, biomasa. No se agotan como el petróleo.","ilustracion":"renovables"},{"id":23,"titulo":"Oxígeno y dióxido de carbono","icono":"🫁","explicacion":"El oxígeno (O₂) es el gas que necesitamos para respirar; está en el aire (~21%). El dióxido de carbono (CO₂) es el gas que exhalamos; las plantas lo usan en la fotosíntesis para fabricar su alimento y liberar oxígeno.","ejemplo":"Vos inhalás O₂ y exhalás CO₂. Las plantas toman CO₂ y sueltan O₂. Por eso los árboles ayudan a limpiar el aire.","resumen":"O₂ = lo respiramos. CO₂ = lo exhalamos; las plantas lo usan.","ilustracion":"oxigeno"},{"id":24,"titulo":"Respiración y obtención de energía","icono":"❤️","explicacion":"En la respiración celular, las células usan oxígeno y nutrientes (como la glucosa de los alimentos) para obtener energía. Se produce dióxido de carbono y agua como desechos. Sin oxígeno, nuestro cuerpo no puede sacar bien la energía de la comida.","ejemplo":"Cuando corrés, respirás más rápido porque tus células necesitan más oxígeno para producir más energía. La comida es el “combustible”; el oxígeno ayuda a “quemarlo” de forma controlada.","resumen":"Alimento + oxígeno → energía + CO₂ + agua. Por eso respiramos.","ilustracion":"respiracion"}],"questions":[{"id":1,"tema":1,"nivel":1,"pregunta":"¿Qué es la materia?","opciones":["Todo lo que tiene masa y ocupa espacio","Solo lo que se ve","Solo los líquidos","Las ideas"],"correcta":0,"explicacion":"La materia tiene masa y ocupa un lugar en el espacio."},{"id":2,"tema":1,"nivel":1,"pregunta":"¿Qué mide la masa?","opciones":["La cantidad de materia","El espacio ocupado","La temperatura","El color"],"correcta":0,"explicacion":"La masa indica cuánta materia hay."},{"id":3,"tema":1,"nivel":1,"pregunta":"¿Qué es el volumen?","opciones":["El espacio que ocupa un objeto","La cantidad de materia","La fuerza","La densidad"],"correcta":0,"explicacion":"Volumen = espacio ocupado."},{"id":4,"tema":1,"nivel":1,"pregunta":"¿Cuál es materia?","opciones":["Una manzana","Un sueño","Un número","Una idea"],"correcta":0,"explicacion":"La manzana tiene masa y volumen."},{"id":5,"tema":1,"nivel":2,"pregunta":"Unidad común de masa:","opciones":["Kilogramo (kg)","Litro (L)","Metro (m)","Segundo (s)"],"correcta":0,"explicacion":"La masa se mide en kg."},{"id":6,"tema":1,"nivel":2,"pregunta":"Unidad común de volumen de líquidos:","opciones":["Litro (L)","Kilogramo (kg)","Newton (N)","Ampere (A)"],"correcta":0,"explicacion":"Los líquidos se miden en litros."},{"id":7,"tema":1,"nivel":2,"pregunta":"¿El aire es materia?","opciones":["Sí","No, porque no se ve","No, porque no se toca","Solo de noche"],"correcta":0,"explicacion":"El aire tiene masa y ocupa espacio."},{"id":8,"tema":1,"nivel":2,"pregunta":"Instrumento para medir masa:","opciones":["Balanza","Probeta","Termómetro","Dinamómetro"],"correcta":0,"explicacion":"La balanza mide masa."},{"id":9,"tema":1,"nivel":3,"pregunta":"Mucha masa y poco volumen implica…","opciones":["Alta densidad","Baja temperatura","Que es un gas","Sin materia"],"correcta":0,"explicacion":"Masa/volumen alto = denso."},{"id":10,"tema":1,"nivel":3,"pregunta":"Pelota grande liviana vs piedra chica:","opciones":["Pueden diferir en masa y volumen","Siempre igual masa","Igual volumen siempre","Son lo mismo"],"correcta":0,"explicacion":"Masa y volumen son independientes."},{"id":11,"tema":1,"nivel":3,"pregunta":"Tu cuerpo es materia porque…","opciones":["Tiene masa y ocupa espacio","Solo piensa","No ocupa espacio","No tiene masa"],"correcta":0,"explicacion":"Cumple la definición de materia."},{"id":12,"tema":1,"nivel":4,"pregunta":"Masa y peso…","opciones":["No son exactamente lo mismo","Son idénticos siempre","Se miden en litros","La masa cambia en la Luna"],"correcta":0,"explicacion":"La masa no cambia; el peso depende de la gravedad."},{"id":13,"tema":1,"nivel":4,"pregunta":"Dos objetos con igual volumen…","opciones":["Pueden tener masas distintas","Siempre misma masa","Siempre flotan","No existen"],"correcta":0,"explicacion":"Depende de la densidad."},{"id":14,"tema":2,"nivel":1,"pregunta":"Estados principales de la materia:","opciones":["Sólido, líquido y gaseoso","Caliente, frío y tibio","Ácido, base y sal","Rojo, azul y verde"],"correcta":0,"explicacion":"Sólido, líquido y gas."},{"id":15,"tema":2,"nivel":1,"pregunta":"Forma y volumen fijos:","opciones":["Sólido","Líquido","Gaseoso","Ninguno"],"correcta":0,"explicacion":"El sólido mantiene forma y volumen."},{"id":16,"tema":2,"nivel":1,"pregunta":"Volumen fijo, forma variable:","opciones":["Líquido","Sólido","Gas","Hielo"],"correcta":0,"explicacion":"El líquido toma la forma del recipiente."},{"id":17,"tema":2,"nivel":1,"pregunta":"El hielo es agua en estado…","opciones":["Sólido","Líquido","Gaseoso","Mixto"],"correcta":0,"explicacion":"Hielo = agua sólida."},{"id":18,"tema":2,"nivel":2,"pregunta":"Sin forma ni volumen fijos:","opciones":["Gaseoso","Sólido","Líquido","Madera"],"correcta":0,"explicacion":"Los gases se expanden."},{"id":19,"tema":2,"nivel":2,"pregunta":"Vapor de la ducha:","opciones":["Gaseoso","Sólido","Solo líquido","Sin materia"],"correcta":0,"explicacion":"Vapor = agua gaseosa."},{"id":20,"tema":2,"nivel":2,"pregunta":"El jugo en un vaso es…","opciones":["Líquido","Sólido","Gas","Elemento"],"correcta":0,"explicacion":"Volumen fijo, forma del vaso."},{"id":21,"tema":2,"nivel":2,"pregunta":"El aire de una habitación es…","opciones":["Gaseoso","Sólido","Líquido","Sin partículas"],"correcta":0,"explicacion":"El aire es mezcla de gases."},{"id":22,"tema":2,"nivel":3,"pregunta":"¿Por qué el líquido toma forma del vaso?","opciones":["Sus partículas se deslizan","No tiene partículas","Es más pesado","Siempre está caliente"],"correcta":0,"explicacion":"Las partículas del líquido se mueven."},{"id":23,"tema":2,"nivel":3,"pregunta":"Un lápiz es…","opciones":["Sólido","Líquido","Gas","Plasma"],"correcta":0,"explicacion":"Forma y volumen definidos."},{"id":24,"tema":2,"nivel":3,"pregunta":"En un sólido las partículas están…","opciones":["Juntas y ordenadas","Muy lejos","Sin existir","Solo en metales"],"correcta":0,"explicacion":"En sólidos están muy juntas."},{"id":25,"tema":2,"nivel":4,"pregunta":"Al comprimir un gas…","opciones":["Puede bajar su volumen","Nunca cambia","Se vuelve sólido ya","Pierde masa"],"correcta":0,"explicacion":"Los gases se comprimen fácil."},{"id":26,"tema":2,"nivel":4,"pregunta":"¿El agua existe en 3 estados?","opciones":["Sí, según temperatura","Solo líquida","Solo sólida","Solo gas"],"correcta":0,"explicacion":"Hielo, líquida y vapor."},{"id":27,"tema":3,"nivel":1,"pregunta":"Toda la materia está hecha de…","opciones":["Partículas muy pequeñas","Magia","Solo agua","Solo luz"],"correcta":0,"explicacion":"La materia son partículas."},{"id":28,"tema":3,"nivel":1,"pregunta":"En un sólido las partículas…","opciones":["Están juntas y vibran","Vuelan libres","No existen","Solo se evaporan"],"correcta":0,"explicacion":"Vibran en su lugar."},{"id":29,"tema":3,"nivel":1,"pregunta":"¿Hay partículas en el agua?","opciones":["Sí","No","Solo en hielo","Solo en vapor"],"correcta":0,"explicacion":"Toda materia tiene partículas."},{"id":30,"tema":3,"nivel":2,"pregunta":"En un líquido las partículas…","opciones":["Se deslizan","Están fijas","Están muy lejos siempre","Desaparecen"],"correcta":0,"explicacion":"Por eso fluye."},{"id":31,"tema":3,"nivel":2,"pregunta":"En un gas las partículas…","opciones":["Están lejos y rápidas","Están quietas","Forman cristal","No chocan"],"correcta":0,"explicacion":"Se mueven rápido."},{"id":32,"tema":3,"nivel":2,"pregunta":"¿Por qué llega el olor del perfume?","opciones":["Las partículas se difunden","No hay partículas","Solo viaja luz","Es magia"],"correcta":0,"explicacion":"Se mezclan con el aire."},{"id":33,"tema":3,"nivel":2,"pregunta":"Un gas llena el globo porque…","opciones":["Sus partículas se mueven libres","No tiene partículas","El globo atrae masa","Es líquido"],"correcta":0,"explicacion":"Se esparcen por todo el volumen."},{"id":34,"tema":3,"nivel":3,"pregunta":"Si calentás un gas, las partículas…","opciones":["Se mueven más rápido","Se detienen","Pesan más","Desaparecen"],"correcta":0,"explicacion":"Más T = más movimiento."},{"id":35,"tema":3,"nivel":3,"pregunta":"El modelo de partículas explica…","opciones":["Estados y cambios","Solo el color","Solo el sabor","La Luna"],"correcta":0,"explicacion":"Explica sólido/líquido/gas."},{"id":36,"tema":3,"nivel":3,"pregunta":"De sólido a líquido, las partículas…","opciones":["Ganan libertad","Se eliminan","Se vuelven luz","Dejan de existir"],"correcta":0,"explicacion":"Se liberan del orden rígido."},{"id":37,"tema":3,"nivel":4,"pregunta":"Al enfriar un líquido…","opciones":["Se mueven más lento","Más rápido","Ganan masa","Se hacen luz"],"correcta":0,"explicacion":"Menos T, menos movimiento."},{"id":38,"tema":3,"nivel":4,"pregunta":"Más espacio entre partículas en…","opciones":["Gas","Sólido","Líquido igual","Ninguno"],"correcta":0,"explicacion":"En gas están más separadas."},{"id":39,"tema":3,"nivel":1,"pregunta":"¿Las partículas de un sólido se mueven?","opciones":["Sí, vibran","No jamás","Solo de noche","Solo si es metal"],"correcta":0,"explicacion":"Aunque no se vea, vibran."},{"id":40,"tema":4,"nivel":1,"pregunta":"¿Qué es la fusión?","opciones":["Sólido a líquido","Líquido a sólido","Gas a líquido","Líquido a gas"],"correcta":0,"explicacion":"Fusión = derretir."},{"id":41,"tema":4,"nivel":1,"pregunta":"¿Qué es la solidificación?","opciones":["Líquido a sólido","Sólido a líquido","Gas a líquido","Líquido a gas"],"correcta":0,"explicacion":"Solidificación = congelar."},{"id":42,"tema":4,"nivel":1,"pregunta":"¿Qué es la vaporización?","opciones":["Líquido a gas","Gas a líquido","Sólido a líquido","Líquido a sólido"],"correcta":0,"explicacion":"Vaporización = evaporar/hervir."},{"id":43,"tema":4,"nivel":1,"pregunta":"¿Qué es la condensación?","opciones":["Gas a líquido","Líquido a gas","Sólido a gas","Líquido a sólido"],"correcta":0,"explicacion":"Condensación = vapor a gotas."},{"id":44,"tema":4,"nivel":2,"pregunta":"Hielo que se derrite:","opciones":["Fusión","Solidificación","Condensación","Sublimación forzada"],"correcta":0,"explicacion":"Sólido → líquido = fusión."},{"id":45,"tema":4,"nivel":2,"pregunta":"Agua que se congela:","opciones":["Solidificación","Fusión","Vaporización","Condensación"],"correcta":0,"explicacion":"Líquido → sólido."},{"id":46,"tema":4,"nivel":2,"pregunta":"Agua que hierve:","opciones":["Vaporización","Fusión","Solidificación","Condensación"],"correcta":0,"explicacion":"Líquido → gas."},{"id":47,"tema":4,"nivel":2,"pregunta":"Gotas en un vaso frío:","opciones":["Condensación","Fusión","Solidificación","Vaporización"],"correcta":0,"explicacion":"Vapor del aire → líquido."},{"id":48,"tema":4,"nivel":3,"pregunta":"Vapor en la tapa de la olla:","opciones":["Condensación","Fusión","Combustión","Solidificación"],"correcta":0,"explicacion":"Gas que vuelve a líquido."},{"id":49,"tema":4,"nivel":3,"pregunta":"Para fundir hielo hace falta…","opciones":["Calor (energía)","Solo oscuridad","Quitar masa","Agregar neutrones"],"correcta":0,"explicacion":"Se necesita energía térmica."},{"id":50,"tema":4,"nivel":3,"pregunta":"Al solidificar, las partículas…","opciones":["Se ordenan más y se mueven menos","Se alejan más","Desaparecen","Se vuelven electrones"],"correcta":0,"explicacion":"Forman estructura más rígida."},{"id":51,"tema":4,"nivel":4,"pregunta":"Evaporación y ebullición son…","opciones":["Formas de vaporización","Lo mismo que fusión","Cambios químicos siempre","Solo en metales"],"correcta":0,"explicacion":"Ambas pasan de líquido a gas."},{"id":52,"tema":4,"nivel":4,"pregunta":"El ciclo del agua incluye…","opciones":["Evaporación y condensación","Solo fusión","Solo solidificación","Ningún cambio de estado"],"correcta":0,"explicacion":"El agua cambia de estado en la naturaleza."},{"id":53,"tema":5,"nivel":1,"pregunta":"La temperatura indica…","opciones":["Qué tan caliente o frío está algo","La masa","El volumen","El color"],"correcta":0,"explicacion":"Mide el grado de calor aparente."},{"id":54,"tema":5,"nivel":1,"pregunta":"El calor es…","opciones":["Energía que se transfiere","Lo mismo que temperatura siempre","Una unidad de masa","Un gas"],"correcta":0,"explicacion":"Calor = energía en tránsito."},{"id":55,"tema":5,"nivel":1,"pregunta":"¿Temperatura y calor son lo mismo?","opciones":["No","Sí, siempre","Solo en el agua","Solo en sólidos"],"correcta":0,"explicacion":"Son conceptos distintos."},{"id":56,"tema":5,"nivel":2,"pregunta":"El calor pasa de…","opciones":["Cuerpo caliente a frío","Frío a caliente siempre","Nunca se transfiere","Solo entre gases"],"correcta":0,"explicacion":"De mayor a menor temperatura."},{"id":57,"tema":5,"nivel":2,"pregunta":"Partículas más rápidas significan…","opciones":["Mayor temperatura","Menor masa","Mayor volumen fijo","Menos energía"],"correcta":0,"explicacion":"Más movimiento → más temperatura."},{"id":58,"tema":5,"nivel":2,"pregunta":"Olla y cucharita a 100 °C:","opciones":["Misma T, distinta cantidad de calor","Misma energía total siempre","La cucharita tiene más calor","No pueden tener igual T"],"correcta":0,"explicacion":"Misma T no implica misma energía total."},{"id":59,"tema":5,"nivel":3,"pregunta":"Al tocar metal frío sentís frío porque…","opciones":["El calor sale de tu mano al metal","El metal te da frío mágico","Baja tu masa","Sube tu volumen"],"correcta":0,"explicacion":"El calor fluye hacia el metal."},{"id":60,"tema":5,"nivel":3,"pregunta":"Calentar aumenta…","opciones":["La energía de las partículas","El número atómico","Los protones","El símbolo químico"],"correcta":0,"explicacion":"Las partículas se agitan más."},{"id":61,"tema":5,"nivel":4,"pregunta":"Termómetro mide…","opciones":["Temperatura","Calor total siempre","Masa","Fuerza"],"correcta":0,"explicacion":"Mide temperatura, no 'todo el calor'."},{"id":62,"tema":5,"nivel":4,"pregunta":"Gran pileta y vaso a 25 °C:","opciones":["Misma T; la pileta tiene más energía térmica","La pileta está más 'caliente' en T","El vaso tiene más calor","Imposible"],"correcta":0,"explicacion":"Igual T, distinta energía total."},{"id":63,"tema":5,"nivel":1,"pregunta":"Si algo está más caliente…","opciones":["Sus partículas suelen moverse más","Tiene menos partículas","Pierde masa sola","Se vuelve gas ya"],"correcta":0,"explicacion":"Más agitación molecular."},{"id":64,"tema":5,"nivel":2,"pregunta":"Abrigo de lana sirve para…","opciones":["Reducir pérdida de calor","Aumentar tu masa","Cambiar tu número atómico","Crear oxígeno"],"correcta":0,"explicacion":"Aísla y conserva el calor."},{"id":65,"tema":5,"nivel":3,"pregunta":"Frotarte las manos…","opciones":["Produce calor por fricción","Crea masa nueva","Baja la temperatura del aire siempre","Elimina partículas"],"correcta":0,"explicacion":"El trabajo se convierte en energía térmica."},{"id":66,"tema":6,"nivel":1,"pregunta":"¿Qué mide un termómetro?","opciones":["Temperatura","Masa","Volumen","Fuerza"],"correcta":0,"explicacion":"Sirve para medir temperatura."},{"id":67,"tema":6,"nivel":1,"pregunta":"Escala cotidiana en muchos países:","opciones":["Celsius (°C)","Solo Kelvin","Solo Fahrenheit siempre","Newton"],"correcta":0,"explicacion":"Usamos °C a diario."},{"id":68,"tema":6,"nivel":1,"pregunta":"Agua congela (aprox.) a…","opciones":["0 °C","100 °C","273 °C","−100 °C"],"correcta":0,"explicacion":"0 °C en condiciones normales."},{"id":69,"tema":6,"nivel":2,"pregunta":"Agua hierve (aprox.) a…","opciones":["100 °C","0 °C","50 °C","273 °C"],"correcta":0,"explicacion":"100 °C a presión normal."},{"id":70,"tema":6,"nivel":2,"pregunta":"Escala Kelvin se usa mucho en…","opciones":["Ciencias","Cocina solo","Medir masa","Medir fuerza"],"correcta":0,"explicacion":"Es la escala absoluta científica."},{"id":71,"tema":6,"nivel":2,"pregunta":"Pasar de °C a K:","opciones":["Sumar 273","Restar 273","Multiplicar por 100","Dividir por 2"],"correcta":0,"explicacion":"K = °C + 273."},{"id":72,"tema":6,"nivel":3,"pregunta":"25 °C en Kelvin es…","opciones":["298 K","25 K","273 K","100 K"],"correcta":0,"explicacion":"25 + 273 = 298."},{"id":73,"tema":6,"nivel":3,"pregunta":"0 K significa…","opciones":["Cero absoluto (mínima energía térmica)","Congelación del agua","Ebullición","Temperatura corporal"],"correcta":0,"explicacion":"Es el mínimo teórico."},{"id":74,"tema":6,"nivel":3,"pregunta":"Cuerpo humano sano ≈","opciones":["37 °C","0 °C","100 °C","273 °C"],"correcta":0,"explicacion":"Alrededor de 37 °C."},{"id":75,"tema":6,"nivel":4,"pregunta":"0 °C equivale a…","opciones":["273 K","0 K","100 K","373 K"],"correcta":0,"explicacion":"0 + 273 = 273 K."},{"id":76,"tema":6,"nivel":4,"pregunta":"100 °C equivale a…","opciones":["373 K","100 K","273 K","0 K"],"correcta":0,"explicacion":"100 + 273 = 373 K."},{"id":77,"tema":6,"nivel":1,"pregunta":"¿Para qué sirve el termómetro clínico?","opciones":["Medir fiebre / temperatura corporal","Medir masa","Medir volumen","Medir pH"],"correcta":0,"explicacion":"Mide la temperatura del cuerpo."},{"id":78,"tema":6,"nivel":2,"pregunta":"Si hace 30 °C afuera, en K es…","opciones":["303 K","30 K","273 K","330 K"],"correcta":0,"explicacion":"30 + 273 = 303."},{"id":79,"tema":7,"nivel":1,"pregunta":"El kilogramo mide…","opciones":["Masa","Temperatura","Fuerza","Volumen"],"correcta":0,"explicacion":"kg = masa."},{"id":80,"tema":7,"nivel":1,"pregunta":"El litro mide…","opciones":["Volumen","Masa","Fuerza","Temperatura"],"correcta":0,"explicacion":"L = volumen."},{"id":81,"tema":7,"nivel":1,"pregunta":"El kelvin mide…","opciones":["Temperatura","Masa","Fuerza","Volumen"],"correcta":0,"explicacion":"K = temperatura."},{"id":82,"tema":7,"nivel":1,"pregunta":"El newton mide…","opciones":["Fuerza","Masa","Volumen","Temperatura"],"correcta":0,"explicacion":"N = fuerza."},{"id":83,"tema":7,"nivel":2,"pregunta":"Para pesar harina usás…","opciones":["Kilogramos","Litros de fuerza","Kelvins","Newtons de volumen"],"correcta":0,"explicacion":"Masa en kg (o g)."},{"id":84,"tema":7,"nivel":2,"pregunta":"Una botella de 2 L indica…","opciones":["Volumen","Masa exacta siempre","Temperatura","Fuerza"],"correcta":0,"explicacion":"Litro = volumen."},{"id":85,"tema":7,"nivel":2,"pregunta":"Empujar una caja se relaciona con…","opciones":["Fuerza (N)","Litros","Solo kelvin","Solo símbolos"],"correcta":0,"explicacion":"Las fuerzas se miden en newtons."},{"id":86,"tema":7,"nivel":3,"pregunta":"1 kg de plumas y 1 kg de plomo…","opciones":["Tienen la misma masa","El plomo pesa siempre el doble","Las plumas no tienen masa","No se puede comparar"],"correcta":0,"explicacion":"1 kg es 1 kg de masa."},{"id":87,"tema":7,"nivel":3,"pregunta":"¿Qué unidad NO mide temperatura?","opciones":["Newton","Celsius","Kelvin","Fahrenheit"],"correcta":0,"explicacion":"Newton es fuerza."},{"id":88,"tema":7,"nivel":4,"pregunta":"En el SI, la unidad de masa es…","opciones":["Kilogramo","Litro","Newton","Caloría"],"correcta":0,"explicacion":"kg es la unidad básica de masa."},{"id":89,"tema":7,"nivel":4,"pregunta":"Mililitro (mL) es unidad de…","opciones":["Volumen","Masa","Fuerza","Temperatura"],"correcta":0,"explicacion":"1 L = 1000 mL."},{"id":90,"tema":7,"nivel":1,"pregunta":"500 g es lo mismo que…","opciones":["0,5 kg","5 kg","50 kg","0,05 g"],"correcta":0,"explicacion":"1000 g = 1 kg."},{"id":91,"tema":7,"nivel":2,"pregunta":"¿Qué elegirías para medir leche?","opciones":["Litros","Kelvins","Newtons","Número atómico"],"correcta":0,"explicacion":"Volumen de líquido → litros."},{"id":92,"tema":8,"nivel":1,"pregunta":"La balanza mide…","opciones":["Masa","Temperatura","Fuerza","pH"],"correcta":0,"explicacion":"Balanza → masa."},{"id":93,"tema":8,"nivel":1,"pregunta":"La probeta mide…","opciones":["Volumen de líquidos","Masa","Temperatura","Fuerza"],"correcta":0,"explicacion":"Probeta graduada → volumen."},{"id":94,"tema":8,"nivel":1,"pregunta":"El termómetro mide…","opciones":["Temperatura","Masa","Volumen","Fuerza"],"correcta":0,"explicacion":"Termómetro → temperatura."},{"id":95,"tema":8,"nivel":1,"pregunta":"El dinamómetro mide…","opciones":["Fuerza","Masa","Volumen","Temperatura"],"correcta":0,"explicacion":"Dinamómetro → fuerza (N)."},{"id":96,"tema":8,"nivel":2,"pregunta":"¿Qué usarías para 50 mL de agua?","opciones":["Probeta","Balanza solo","Dinamómetro","Termómetro"],"correcta":0,"explicacion":"Volumen líquido → probeta."},{"id":97,"tema":8,"nivel":2,"pregunta":"¿Qué usarías para masa de azúcar?","opciones":["Balanza","Probeta","Termómetro","Regla solamente"],"correcta":0,"explicacion":"Masa → balanza."},{"id":98,"tema":8,"nivel":2,"pregunta":"El dinamómetro suele tener…","opciones":["Un resorte","Una llama","Solo protones","Una pila nuclear"],"correcta":0,"explicacion":"El resorte se deforma con la fuerza."},{"id":99,"tema":8,"nivel":3,"pregunta":"Para saber si el agua está a 80 °C…","opciones":["Termómetro","Balanza","Probeta","Dinamómetro"],"correcta":0,"explicacion":"Temperatura → termómetro."},{"id":100,"tema":8,"nivel":3,"pregunta":"Medir el tirón de un elástico:","opciones":["Dinamómetro","Probeta","Termómetro","Balanza de cocina solo"],"correcta":0,"explicacion":"Fuerza → dinamómetro."},{"id":101,"tema":8,"nivel":4,"pregunta":"Probeta vs vaso de precipitados:","opciones":["La probeta es más precisa para volumen","El vaso mide fuerza","La probeta mide masa","Son iguales siempre"],"correcta":0,"explicacion":"La probeta está más graduada."},{"id":102,"tema":8,"nivel":4,"pregunta":"Si mezclás instrumentos…","opciones":["Podés errar la magnitud medida","Da igual siempre","Miden todos lo mismo","No existen errores"],"correcta":0,"explicacion":"Cada instrumento mide algo distinto."},{"id":103,"tema":8,"nivel":1,"pregunta":"En el lab, para líquido usás…","opciones":["Probeta","Dinamómetro","Solo termómetro","Solo balanza"],"correcta":0,"explicacion":"Volumen → probeta."},{"id":104,"tema":8,"nivel":2,"pregunta":"Pesar una manzana:","opciones":["Balanza","Probeta","Termómetro","Dinamómetro de pH"],"correcta":0,"explicacion":"Masa → balanza."},{"id":105,"tema":9,"nivel":1,"pregunta":"Densidad es…","opciones":["Masa dividido volumen","Volumen dividido masa","Solo temperatura","Solo color"],"correcta":0,"explicacion":"D = m / V."},{"id":106,"tema":9,"nivel":1,"pregunta":"Fórmula de densidad:","opciones":["D = masa / volumen","D = volumen / masa","D = masa × volumen","D = masa + volumen"],"correcta":0,"explicacion":"Densidad = m/V."},{"id":107,"tema":9,"nivel":1,"pregunta":"Si es más denso que el agua…","opciones":["Se hunde","Flota siempre","Desaparece","Se evapora ya"],"correcta":0,"explicacion":"Más denso → se hunde."},{"id":108,"tema":9,"nivel":2,"pregunta":"Si es menos denso que el agua…","opciones":["Flota","Se hunde siempre","No tiene masa","Es un gas obligatorio"],"correcta":0,"explicacion":"Menos denso → flota."},{"id":109,"tema":9,"nivel":2,"pregunta":"El aceite sobre el agua porque…","opciones":["Es menos denso","Es más denso","No tiene volumen","Es un metal"],"correcta":0,"explicacion":"Menor densidad → queda arriba."},{"id":110,"tema":9,"nivel":2,"pregunta":"Un corcho flota porque…","opciones":["Su densidad es menor que la del agua","Es más denso","No tiene partículas","Está vacío de materia"],"correcta":0,"explicacion":"Densidad menor → flota."},{"id":111,"tema":9,"nivel":3,"pregunta":"m = 10 g y V = 2 cm³ → D =","opciones":["5 g/cm³","20 g/cm³","12 g/cm³","0,2 g/cm³"],"correcta":0,"explicacion":"10/2 = 5."},{"id":112,"tema":9,"nivel":3,"pregunta":"m = 20 g y V = 5 cm³ → D =","opciones":["4 g/cm³","25 g/cm³","15 g/cm³","0,25 g/cm³"],"correcta":0,"explicacion":"20/5 = 4."},{"id":113,"tema":9,"nivel":3,"pregunta":"Misma masa, más volumen…","opciones":["Menor densidad","Mayor densidad","Igual siempre","Sin densidad"],"correcta":0,"explicacion":"V↑ → D↓."},{"id":114,"tema":9,"nivel":4,"pregunta":"Misma volumen, más masa…","opciones":["Mayor densidad","Menor densidad","Igual densidad","Densidad cero"],"correcta":0,"explicacion":"m↑ → D↑."},{"id":115,"tema":9,"nivel":4,"pregunta":"Unidad típica de densidad de sólidos:","opciones":["g/cm³","Solo newtons","Solo kelvin","Solo litros de fuerza"],"correcta":0,"explicacion":"Masa/volumen → g/cm³ o kg/m³."},{"id":116,"tema":9,"nivel":1,"pregunta":"Una piedra en el agua suele…","opciones":["Hundirse","Flotar como corcho","Evaporarse","Volverse aceite"],"correcta":0,"explicacion":"Suele ser más densa."},{"id":117,"tema":9,"nivel":2,"pregunta":"¿Para qué sirve conocer la densidad?","opciones":["Saber si flota o se hunde, comparar materiales","Medir el pH","Contar protones","Medir la fuerza en N"],"correcta":0,"explicacion":"Es una propiedad útil de los materiales."},{"id":118,"tema":10,"nivel":1,"pregunta":"Conductor eléctrico…","opciones":["Deja pasar la corriente","La bloquea siempre","Mide temperatura","Es solo madera"],"correcta":0,"explicacion":"Permite el paso de electricidad."},{"id":119,"tema":10,"nivel":1,"pregunta":"Aislante eléctrico…","opciones":["No deja pasar bien la corriente","La conduce mejor que el cobre","Es siempre un metal","Mide masa"],"correcta":0,"explicacion":"Impide o dificulta el paso."},{"id":120,"tema":10,"nivel":1,"pregunta":"Ejemplo de conductor:","opciones":["Cobre","Plástico","Goma","Madera seca"],"correcta":0,"explicacion":"Los metales conducen."},{"id":121,"tema":10,"nivel":2,"pregunta":"Ejemplo de aislante:","opciones":["Plástico","Cobre","Aluminio","Hierro"],"correcta":0,"explicacion":"Plástico aísla."},{"id":122,"tema":10,"nivel":2,"pregunta":"Los cables tienen plástico afuera para…","opciones":["Aislar y proteger","Conducir más","Calentar el metal","Crear masa"],"correcta":0,"explicacion":"El plástico es aislante."},{"id":123,"tema":10,"nivel":2,"pregunta":"Aluminio es…","opciones":["Conductor","Aislante perfecto","Un gas","Sin electrones libres útiles"],"correcta":0,"explicacion":"Es un metal conductor."},{"id":124,"tema":10,"nivel":3,"pregunta":"¿Por qué el cobre en cables?","opciones":["Conduce muy bien la electricidad","Es el mejor aislante","No es metal","No tiene masa"],"correcta":0,"explicacion":"Buen conductor y maleable."},{"id":125,"tema":10,"nivel":3,"pregunta":"Goma en enchufes:","opciones":["Aislante","Conductor excelente","Mide pH","Es un elemento noble"],"correcta":0,"explicacion":"Protege del contacto eléctrico."},{"id":126,"tema":10,"nivel":4,"pregunta":"Agua pura vs agua con sal:","opciones":["Con sal conduce mejor","El agua pura conduce igual siempre","La sal aísla","Ninguna conduce jamás"],"correcta":0,"explicacion":"Iones de la sal ayudan a conducir."},{"id":127,"tema":10,"nivel":4,"pregunta":"Tocar cables pelados es peligroso porque…","opciones":["El metal conduce corriente","El plástico da corriente","El aire es conductor perfecto","La masa sube"],"correcta":0,"explicacion":"El metal puede electrificarte."},{"id":128,"tema":10,"nivel":1,"pregunta":"Vidrio seco suele ser…","opciones":["Aislante","Mejor conductor que cobre","Un líquido","Un gas"],"correcta":0,"explicacion":"El vidrio aísla."},{"id":129,"tema":10,"nivel":2,"pregunta":"Hierro es…","opciones":["Conductor","Aislante","Sin protones","Solo aislante térmico"],"correcta":0,"explicacion":"Metal → conduce."},{"id":130,"tema":10,"nivel":3,"pregunta":"La madera seca normalmente…","opciones":["Aísla","Conduce como el cobre","Es un metal","Mide kelvin"],"correcta":0,"explicacion":"Aislante eléctrico habitual."},{"id":131,"tema":11,"nivel":1,"pregunta":"Conductor térmico…","opciones":["Deja pasar el calor fácilmente","Bloquea todo el calor","Solo conduce electricidad","Mide volumen"],"correcta":0,"explicacion":"Transmite bien el calor."},{"id":132,"tema":11,"nivel":1,"pregunta":"Aislante térmico…","opciones":["Dificulta el paso del calor","Lo acelera siempre","Es solo cobre","Crea protones"],"correcta":0,"explicacion":"Frena la transferencia de calor."},{"id":133,"tema":11,"nivel":1,"pregunta":"Ejemplo de conductor térmico:","opciones":["Metal","Lana","Telgopor","Madera"],"correcta":0,"explicacion":"Metales conducen calor."},{"id":134,"tema":11,"nivel":2,"pregunta":"Ejemplo de aislante térmico:","opciones":["Lana","Cobre","Aluminio","Hierro"],"correcta":0,"explicacion":"La lana abriga."},{"id":135,"tema":11,"nivel":2,"pregunta":"Asas de olla de madera/plástico:","opciones":["Para no quemarte (aíslan)","Para conducir más calor","Para medir masa","Para crear vapor mágico"],"correcta":0,"explicacion":"Aíslan del calor."},{"id":136,"tema":11,"nivel":2,"pregunta":"Cuchara de metal en sopa caliente…","opciones":["Se calienta rápido","Nunca se calienta","Se congela","Pierde masa"],"correcta":0,"explicacion":"El metal conduce calor."},{"id":137,"tema":11,"nivel":3,"pregunta":"Buzo de lana abriga porque…","opciones":["Es aislante térmico","Conduce el frío hacia adentro","Aumenta tu número atómico","Crea oxígeno"],"correcta":0,"explicacion":"Reduce la pérdida de calor."},{"id":138,"tema":11,"nivel":3,"pregunta":"Telgopor en una heladera portátil:","opciones":["Aísla térmicamente","Calienta la comida","Conduce como el cobre","Mide pH"],"correcta":0,"explicacion":"Mantiene la temperatura."},{"id":139,"tema":11,"nivel":4,"pregunta":"Metal frío al tacto porque…","opciones":["Saca calor de tu mano rápido","Te entrega frío líquido","Baja tu masa","Sube tu volumen"],"correcta":0,"explicacion":"Buena conducción térmica."},{"id":140,"tema":11,"nivel":4,"pregunta":"Doble vidrio en ventanas:","opciones":["Mejora el aislamiento térmico","Conduce más calor","Mide fuerza","Elimina el aire siempre mal"],"correcta":0,"explicacion":"Cámara de aire aísla."},{"id":141,"tema":11,"nivel":1,"pregunta":"Madera respecto al calor suele…","opciones":["Aislar más que el metal","Conducir mejor que el cobre","Ser un gas","Medir kelvin"],"correcta":0,"explicacion":"Peor conductora que metales."},{"id":142,"tema":11,"nivel":2,"pregunta":"Olla de metal sirve porque…","opciones":["Conduce el calor a la comida","Aísla totalmente","No se calienta jamás","Es de goma"],"correcta":0,"explicacion":"El metal transfiere calor."},{"id":143,"tema":11,"nivel":3,"pregunta":"Guantes de cocina evitan quemaduras porque…","opciones":["Aíslan del calor","Conducen más","Crean agua","Cambian el pH"],"correcta":0,"explicacion":"Materiales aislantes."},{"id":144,"tema":12,"nivel":1,"pregunta":"Cambio físico:","opciones":["Misma sustancia, cambia forma/estado","Siempre sustancia nueva","Solo explosiones","Solo oxidación"],"correcta":0,"explicacion":"No cambia la identidad de la sustancia."},{"id":145,"tema":12,"nivel":1,"pregunta":"Cambio químico:","opciones":["Se forma sustancia nueva","Solo cambia el tamaño","Solo cambia el color sin más","Nunca ocurre"],"correcta":0,"explicacion":"Hay reacción: nueva sustancia."},{"id":146,"tema":12,"nivel":1,"pregunta":"Derretir hielo es…","opciones":["Físico","Químico","Nuclear","Biológico solo"],"correcta":0,"explicacion":"Sigue siendo agua."},{"id":147,"tema":12,"nivel":2,"pregunta":"Romper papel es…","opciones":["Físico","Químico","Fusión","Condensación"],"correcta":0,"explicacion":"Sigue siendo papel."},{"id":148,"tema":12,"nivel":2,"pregunta":"Quemar papel es…","opciones":["Químico","Solo físico","Solo evaporación","Solidificación"],"correcta":0,"explicacion":"Se forman nuevas sustancias (ceniza, gases)."},{"id":149,"tema":12,"nivel":2,"pregunta":"Oxidación del hierro (óxido) es…","opciones":["Químico","Solo físico","Fusión","Condensación"],"correcta":0,"explicacion":"Aparece óxido, sustancia nueva."},{"id":150,"tema":12,"nivel":3,"pregunta":"Hornear un bizcochuelo es…","opciones":["Químico","Solo físico","Solo mezcla homogénea","Sin cambios"],"correcta":0,"explicacion":"No volvés fácil a los ingredientes."},{"id":151,"tema":12,"nivel":3,"pregunta":"Disolver azúcar en agua (sin reaccionar) es…","opciones":["Físico / mezcla","Quemar","Oxidar","Fusionar el vaso"],"correcta":0,"explicacion":"El azúcar sigue siendo azúcar."},{"id":152,"tema":12,"nivel":3,"pregunta":"Señal de cambio químico:","opciones":["Aparece gas, luz, color nuevo persistente…","Solo cortar","Solo mojar","Solo medir"],"correcta":0,"explicacion":"Indicios de reacción."},{"id":153,"tema":12,"nivel":4,"pregunta":"Evaporar agua es…","opciones":["Físico","Químico","Crear oxígeno nuevo","Cambiar número atómico"],"correcta":0,"explicacion":"H₂O sigue siendo H₂O."},{"id":154,"tema":12,"nivel":4,"pregunta":"Digestión de alimentos es…","opciones":["Químico (y biológico)","Solo cortar mecánico","Solo físico de volumen","Sin cambios"],"correcta":0,"explicacion":"Hay transformación química."},{"id":155,"tema":12,"nivel":1,"pregunta":"Congelar jugo es…","opciones":["Físico","Químico","Combustión","Oxidación"],"correcta":0,"explicacion":"Cambia el estado."},{"id":156,"tema":12,"nivel":2,"pregunta":"Derretir chocolate es…","opciones":["Físico","Químico","Fisión","Crear NaCl"],"correcta":0,"explicacion":"Sigue siendo chocolate."},{"id":157,"tema":13,"nivel":1,"pregunta":"El átomo es…","opciones":["La unidad básica de la materia","Una unidad de volumen","Un tipo de energía solar","Un termómetro"],"correcta":0,"explicacion":"Todo está hecho de átomos."},{"id":158,"tema":13,"nivel":1,"pregunta":"En el centro del átomo está…","opciones":["El núcleo","Solo electrones","Solo el vacío total","La corteza de pan"],"correcta":0,"explicacion":"Núcleo = centro."},{"id":159,"tema":13,"nivel":1,"pregunta":"Alrededor del núcleo hay…","opciones":["Electrones","Solo protones","Solo neutrones","Solo neutrones y masa extra"],"correcta":0,"explicacion":"Electrones orbitan/alrededor."},{"id":160,"tema":13,"nivel":2,"pregunta":"El núcleo contiene…","opciones":["Protones y neutrones","Solo electrones","Solo calor","Solo volumen"],"correcta":0,"explicacion":"Protones + neutrones."},{"id":161,"tema":13,"nivel":2,"pregunta":"Casi toda la masa del átomo está…","opciones":["En el núcleo","En los electrones","En el vacío","En la luz"],"correcta":0,"explicacion":"Núcleo concentra la masa."},{"id":162,"tema":13,"nivel":2,"pregunta":"Los electrones son…","opciones":["Muy livianos","Más pesados que el núcleo","Igual de pesados que protones","Sin existencia"],"correcta":0,"explicacion":"Masa diminuta."},{"id":163,"tema":13,"nivel":3,"pregunta":"El átomo es casi…","opciones":["Espacio vacío","Sólido macizo sin vacío","Solo líquido","Solo gas comprimido"],"correcta":0,"explicacion":"Mucho espacio entre núcleo y electrones."},{"id":164,"tema":13,"nivel":3,"pregunta":"¿Quién propuso modelos atómicos históricos?","opciones":["Científicos como Dalton, Thomson, Rutherford, Bohr…","Solo chefs","Solo pintores","Nadie"],"correcta":0,"explicacion":"La idea del átomo evolucionó con experimentos."},{"id":165,"tema":13,"nivel":4,"pregunta":"Si el núcleo fuera una pelota en una cancha…","opciones":["Los electrones estarían muy lejos","Estarían pegados al centro siempre","No habría electrones","El átomo sería del tamaño de la pelota"],"correcta":0,"explicacion":"Ilustra el vacío atómico."},{"id":166,"tema":13,"nivel":4,"pregunta":"Diferentes elementos significan…","opciones":["Átomos con distinto número de protones","Misma cantidad siempre de protones","Solo distinto color","Solo distinta temperatura"],"correcta":0,"explicacion":"La identidad está en los protones."},{"id":167,"tema":13,"nivel":1,"pregunta":"¿Todo objeto material tiene átomos?","opciones":["Sí","No","Solo los metales","Solo el agua"],"correcta":0,"explicacion":"La materia común está hecha de átomos."},{"id":168,"tema":13,"nivel":2,"pregunta":"Neutrones están en…","opciones":["El núcleo","La órbita externa solo","Fuera del átomo siempre","El termómetro"],"correcta":0,"explicacion":"En el núcleo."},{"id":169,"tema":13,"nivel":3,"pregunta":"Protones tienen carga…","opciones":["Positiva","Negativa","Nula siempre","Variable por hora"],"correcta":0,"explicacion":"Protón = +."},{"id":170,"tema":14,"nivel":1,"pregunta":"Carga del protón:","opciones":["Positiva (+)","Negativa","Nula","Variable"],"correcta":0,"explicacion":"Protón = +."},{"id":171,"tema":14,"nivel":1,"pregunta":"Carga del electrón:","opciones":["Negativa (−)","Positiva","Nula","Doble positiva"],"correcta":0,"explicacion":"Electrón = −."},{"id":172,"tema":14,"nivel":1,"pregunta":"Carga del neutrón:","opciones":["Nula (0)","Positiva","Negativa","Igual al electrón"],"correcta":0,"explicacion":"Neutrón = neutral."},{"id":173,"tema":14,"nivel":2,"pregunta":"¿Dónde están protones y neutrones?","opciones":["En el núcleo","Alrededor solo","Fuera del átomo","En la corteza de pan"],"correcta":0,"explicacion":"En el núcleo."},{"id":174,"tema":14,"nivel":2,"pregunta":"¿Dónde están los electrones?","opciones":["Alrededor del núcleo","Solo en el núcleo","Dentro del protón","En el neutrón"],"correcta":0,"explicacion":"Nube/órbitas alrededor."},{"id":175,"tema":14,"nivel":2,"pregunta":"Átomo neutro tiene…","opciones":["Igual protones y electrones","Más electrones siempre","Cero protones","Solo neutrones"],"correcta":0,"explicacion":"Cargas se cancelan."},{"id":176,"tema":14,"nivel":3,"pregunta":"Si hay más electrones que protones…","opciones":["Ion negativo","Ion positivo","Átomo neutro","Sin carga posible"],"correcta":0,"explicacion":"Sobra carga negativa."},{"id":177,"tema":14,"nivel":3,"pregunta":"Si hay menos electrones que protones…","opciones":["Ion positivo","Ion negativo","Átomo neutro","Gas noble obligatorio"],"correcta":0,"explicacion":"Prevalece lo positivo."},{"id":178,"tema":14,"nivel":4,"pregunta":"Atracción protón-electrón porque…","opciones":["Cargas opuestas se atraen","Se repelen siempre","No interactúan","Solo por calor"],"correcta":0,"explicacion":"+ y − se atraen."},{"id":179,"tema":14,"nivel":4,"pregunta":"El neutrón ayuda a…","opciones":["Estabilizar el núcleo (junto a protones)","Conducir electricidad en cables de casa","Medir litros","Crear color solo"],"correcta":0,"explicacion":"Importante en el núcleo."},{"id":180,"tema":14,"nivel":1,"pregunta":"¿Cuál es negativo?","opciones":["Electrón","Protón","Neutrón","Núcleo completo siempre"],"correcta":0,"explicacion":"Electrón = −."},{"id":181,"tema":14,"nivel":2,"pregunta":"¿Cuál no tiene carga?","opciones":["Neutrón","Protón","Electrón","Ion negativo"],"correcta":0,"explicacion":"Neutrón = 0."},{"id":182,"tema":14,"nivel":3,"pregunta":"Masa aproximada: protón vs electrón…","opciones":["Protón mucho más masivo","Electrón más masivo","Iguales","Electrón pesa el doble"],"correcta":0,"explicacion":"El protón pesa ~1836 veces más."},{"id":183,"tema":15,"nivel":1,"pregunta":"Número atómico es…","opciones":["Cantidad de protones","Cantidad de litros","La temperatura","La densidad"],"correcta":0,"explicacion":"Z = protones."},{"id":184,"tema":15,"nivel":1,"pregunta":"¿Qué identifica al elemento?","opciones":["El número atómico","El color solo","La temperatura","El volumen del frasco"],"correcta":0,"explicacion":"Protones = identidad."},{"id":185,"tema":15,"nivel":1,"pregunta":"Hidrógeno tiene número atómico…","opciones":["1","8","6","11"],"correcta":0,"explicacion":"H = 1 protón."},{"id":186,"tema":15,"nivel":2,"pregunta":"Oxígeno tiene número atómico…","opciones":["8","1","6","17"],"correcta":0,"explicacion":"O = 8."},{"id":187,"tema":15,"nivel":2,"pregunta":"Carbono tiene número atómico…","opciones":["6","8","1","11"],"correcta":0,"explicacion":"C = 6."},{"id":188,"tema":15,"nivel":2,"pregunta":"Si cambia el número de protones…","opciones":["Cambia el elemento","Solo cambia el color","Solo cambia el nombre del vaso","Nada cambia"],"correcta":0,"explicacion":"Otro Z = otro elemento."},{"id":189,"tema":15,"nivel":3,"pregunta":"En átomo neutro, electrones =","opciones":["Número atómico","Siempre 8","Siempre 2","Siempre 0"],"correcta":0,"explicacion":"Igual a los protones."},{"id":190,"tema":15,"nivel":3,"pregunta":"Sodio (Na) tiene Z = 11. Protones:","opciones":["11","1","8","6"],"correcta":0,"explicacion":"Z = protones = 11."},{"id":191,"tema":15,"nivel":4,"pregunta":"Isótopos tienen…","opciones":["Mismo Z, distinto número de neutrones","Distinto Z siempre","Sin protones","Solo electrones distintos y otro elemento"],"correcta":0,"explicacion":"Misma identidad, distinta masa."},{"id":192,"tema":15,"nivel":4,"pregunta":"Número másico ≈","opciones":["Protones + neutrones","Solo electrones","Solo volumen","Solo pH"],"correcta":0,"explicacion":"A ≈ p + n."},{"id":193,"tema":15,"nivel":1,"pregunta":"¿El número atómico se ve en la tabla periódica?","opciones":["Sí","No","Solo en termómetros","Solo en balanzas"],"correcta":0,"explicacion":"Es un dato clave de cada elemento."},{"id":194,"tema":15,"nivel":2,"pregunta":"Helio tiene Z = 2. ¿Protones?","opciones":["2","8","6","0"],"correcta":0,"explicacion":"Z = 2."},{"id":195,"tema":15,"nivel":3,"pregunta":"¿Por qué O y C son distintos?","opciones":["Tienen distinto número de protones","Tienen igual Z","No son elementos","Son el mismo átomo"],"correcta":0,"explicacion":"Z distintos."},{"id":196,"tema":16,"nivel":1,"pregunta":"Un elemento es…","opciones":["Sustancia de un solo tipo de átomo","Siempre una mezcla","Siempre un compuesto","Solo un líquido"],"correcta":0,"explicacion":"Un solo tipo de átomo."},{"id":197,"tema":16,"nivel":1,"pregunta":"Símbolo del hidrógeno:","opciones":["H","O","C","Na"],"correcta":0,"explicacion":"H = hidrógeno."},{"id":198,"tema":16,"nivel":1,"pregunta":"Símbolo del oxígeno:","opciones":["O","H","Fe","Cl"],"correcta":0,"explicacion":"O = oxígeno."},{"id":199,"tema":16,"nivel":2,"pregunta":"Símbolo del carbono:","opciones":["C","Ca","Co","Cl"],"correcta":0,"explicacion":"C = carbono."},{"id":200,"tema":16,"nivel":2,"pregunta":"Símbolo del sodio:","opciones":["Na","S","So","Sd"],"correcta":0,"explicacion":"Na (del latín natrium)."},{"id":201,"tema":16,"nivel":2,"pregunta":"Símbolo del cloro:","opciones":["Cl","C","Ch","Co"],"correcta":0,"explicacion":"Cl = cloro."},{"id":202,"tema":16,"nivel":3,"pregunta":"Símbolo del hierro:","opciones":["Fe","Ir","H","Fh"],"correcta":0,"explicacion":"Fe (ferrum)."},{"id":203,"tema":16,"nivel":3,"pregunta":"La primera letra del símbolo va…","opciones":["En mayúscula","En minúscula","Da igual","En número"],"correcta":0,"explicacion":"Regla: mayúscula primero."},{"id":204,"tema":16,"nivel":3,"pregunta":"¿El agua es un elemento?","opciones":["No, es un compuesto","Sí","Solo a veces","Es un símbolo"],"correcta":0,"explicacion":"H₂O tiene H y O."},{"id":205,"tema":16,"nivel":4,"pregunta":"N significa…","opciones":["Nitrógeno","Sodio","Hierro","Cloro"],"correcta":0,"explicacion":"N = nitrógeno."},{"id":206,"tema":16,"nivel":4,"pregunta":"He es…","opciones":["Helio","Hierro","Hidrógeno","Mercurio"],"correcta":0,"explicacion":"He = helio."},{"id":207,"tema":16,"nivel":1,"pregunta":"¿Cuántos tipos de átomo en un elemento puro?","opciones":["Uno","Dos siempre","Muchos distintos","Cero"],"correcta":0,"explicacion":"Un solo tipo."},{"id":208,"tema":16,"nivel":2,"pregunta":"Au es…","opciones":["Oro","Plata","Hierro","Cobre"],"correcta":0,"explicacion":"Au = aurum = oro."},{"id":209,"tema":17,"nivel":1,"pregunta":"Sustancia pura tiene…","opciones":["Composición fija","Composición variable como ensalada","Solo mezclas","Solo aire sucio"],"correcta":0,"explicacion":"Composición definida."},{"id":210,"tema":17,"nivel":1,"pregunta":"Un elemento es sustancia pura de…","opciones":["Un tipo de átomo","Varios tipos unidos distintos","Solo mezclas","Solo soluciones"],"correcta":0,"explicacion":"Un tipo de átomo."},{"id":211,"tema":17,"nivel":1,"pregunta":"Un compuesto es…","opciones":["Átomos de distintos elementos unidos","Un solo tipo de átomo","Una ensalada","Arena con piedras"],"correcta":0,"explicacion":"Ej: H₂O."},{"id":212,"tema":17,"nivel":2,"pregunta":"El agua pura es…","opciones":["Compuesto","Elemento","Mezcla heterogénea","Solo gas"],"correcta":0,"explicacion":"H y O unidos."},{"id":213,"tema":17,"nivel":2,"pregunta":"El oro (Au) es…","opciones":["Elemento","Compuesto","Mezcla","Solución de sal"],"correcta":0,"explicacion":"Un solo tipo de átomo."},{"id":214,"tema":17,"nivel":2,"pregunta":"El jugo de naranja es…","opciones":["Mezcla (no sustancia pura)","Elemento","Compuesto puro","Solo O₂"],"correcta":0,"explicacion":"Varias sustancias."},{"id":215,"tema":17,"nivel":3,"pregunta":"O₂ (oxígeno molecular) es…","opciones":["Elemento (molécula del elemento)","Compuesto de dos elementos distintos","Mezcla heterogénea","Ácido"],"correcta":0,"explicacion":"Solo oxígeno."},{"id":216,"tema":17,"nivel":3,"pregunta":"CO₂ es…","opciones":["Compuesto","Elemento","Mezcla de ensalada","Metal"],"correcta":0,"explicacion":"C y O unidos."},{"id":217,"tema":17,"nivel":4,"pregunta":"¿Se puede descomponer un compuesto en elementos?","opciones":["Sí, por medios químicos","Nunca","Solo con una regla","Solo midiendo pH"],"correcta":0,"explicacion":"Los compuestos se descomponen químicamente."},{"id":218,"tema":17,"nivel":4,"pregunta":"Sal pura NaCl es…","opciones":["Compuesto","Elemento","Mezcla heterogénea","Solo sodio metálico"],"correcta":0,"explicacion":"Na y Cl unidos."},{"id":219,"tema":17,"nivel":1,"pregunta":"¿El aire es sustancia pura?","opciones":["No, es mezcla","Sí, elemento","Sí, compuesto único","Solo oxígeno puro"],"correcta":0,"explicacion":"Varios gases."},{"id":220,"tema":17,"nivel":2,"pregunta":"Diamante (carbono) es…","opciones":["Elemento","Compuesto de H₂O","Mezcla","Solución"],"correcta":0,"explicacion":"Solo carbono."},{"id":221,"tema":17,"nivel":3,"pregunta":"Diferencia elemento vs compuesto:","opciones":["Compuesto tiene más de un elemento","Son iguales","Elemento tiene siempre dos átomos distintos","Compuesto es solo mezcla"],"correcta":0,"explicacion":"Compuesto: distintos elementos unidos."},{"id":222,"tema":18,"nivel":1,"pregunta":"Una mezcla…","opciones":["Combina sustancias sin crear una nueva","Siempre es un compuesto nuevo","Siempre es un elemento","No se puede separar"],"correcta":0,"explicacion":"Se pueden separar por medios físicos."},{"id":223,"tema":18,"nivel":1,"pregunta":"Mezcla homogénea se ve…","opciones":["Uniforme","Con partes bien distintas a simple vista","Como ensalada siempre","Como piedras y arena siempre"],"correcta":0,"explicacion":"Aspecto uniforme."},{"id":224,"tema":18,"nivel":1,"pregunta":"Mezcla heterogénea…","opciones":["Se distinguen partes","Se ve totalmente uniforme siempre","Es un elemento","Es solo un átomo"],"correcta":0,"explicacion":"Partes visibles distintas."},{"id":225,"tema":18,"nivel":2,"pregunta":"Agua con azúcar disuelta:","opciones":["Homogénea","Heterogénea","Elemento","Compuesto nuevo obligatorio"],"correcta":0,"explicacion":"Se ve uniforme."},{"id":226,"tema":18,"nivel":2,"pregunta":"Ensalada de tomate y lechuga:","opciones":["Heterogénea","Homogénea","Elemento","Gas puro"],"correcta":0,"explicacion":"Se ven los componentes."},{"id":227,"tema":18,"nivel":2,"pregunta":"Aceite y agua:","opciones":["Heterogénea","Homogénea perfecta","Elemento","Un solo compuesto"],"correcta":0,"explicacion":"Se separan en capas."},{"id":228,"tema":18,"nivel":3,"pregunta":"El aire limpio se considera…","opciones":["Mezcla homogénea","Elemento","Compuesto H₂O","Heterogénea como ensalada"],"correcta":0,"explicacion":"Gases bien mezclados."},{"id":229,"tema":18,"nivel":3,"pregunta":"Arena y limaduras de hierro:","opciones":["Heterogénea (separable con imán)","Homogénea","Compuesto","Elemento único"],"correcta":0,"explicacion":"Partes distintas."},{"id":230,"tema":18,"nivel":4,"pregunta":"Filtrar sirve para…","opciones":["Separar sólidos de líquidos en mezclas","Crear elementos nuevos","Cambiar el número atómico","Medir kelvin"],"correcta":0,"explicacion":"Método físico de separación."},{"id":231,"tema":18,"nivel":4,"pregunta":"Evaporación puede separar…","opciones":["Sal disuelta del agua","Protones de electrones","Elementos del núcleo","El pH del color"],"correcta":0,"explicacion":"Queda la sal, se va el agua."},{"id":232,"tema":18,"nivel":1,"pregunta":"Granito (con granos distintos) es…","opciones":["Heterogéneo","Homogéneo como el aire","Un gas","Un elemento"],"correcta":0,"explicacion":"Se ven minerales distintos."},{"id":233,"tema":18,"nivel":2,"pregunta":"Té con azúcar bien disuelto:","opciones":["Homogéneo","Heterogéneo","Elemento","Solo metal"],"correcta":0,"explicacion":"Uniforme a la vista."},{"id":234,"tema":18,"nivel":3,"pregunta":"¿Las mezclas tienen composición fija?","opciones":["No necesariamente","Sí, siempre igual que un compuesto","Sí, como el agua pura","Solo si son gases"],"correcta":0,"explicacion":"Pueden variar proporciones."},{"id":235,"tema":19,"nivel":1,"pregunta":"H₂O es la fórmula del…","opciones":["Agua","Sal","Oxígeno","Dióxido de carbono"],"correcta":0,"explicacion":"H₂O = agua."},{"id":236,"tema":19,"nivel":1,"pregunta":"CO₂ es…","opciones":["Dióxido de carbono","Agua","Sal","Oxígeno puro"],"correcta":0,"explicacion":"CO₂ = dióxido de carbono."},{"id":237,"tema":19,"nivel":1,"pregunta":"O₂ es…","opciones":["Oxígeno (molecular)","Agua","Sal","Carbono"],"correcta":0,"explicacion":"O₂ = oxígeno del aire."},{"id":238,"tema":19,"nivel":1,"pregunta":"NaCl es…","opciones":["Sal de mesa","Agua","Oxígeno","Dióxido de carbono"],"correcta":0,"explicacion":"NaCl = cloruro de sodio."},{"id":239,"tema":19,"nivel":2,"pregunta":"En H₂O hay…","opciones":["2 hidrógenos y 1 oxígeno","2 oxígenos y 1 hidrógeno","Solo carbono","3 sodios"],"correcta":0,"explicacion":"Subíndice ₂ en H."},{"id":240,"tema":19,"nivel":2,"pregunta":"En CO₂ hay…","opciones":["1 carbono y 2 oxígenos","2 carbonos y 1 oxígeno","Solo hidrógeno","Na y Cl"],"correcta":0,"explicacion":"C + O₂."},{"id":241,"tema":19,"nivel":2,"pregunta":"El ₂ en H₂O significa…","opciones":["Dos átomos de hidrógeno","Dos moléculas de sal","Temperatura 2","pH 2"],"correcta":0,"explicacion":"Subíndice = cantidad de átomos."},{"id":242,"tema":19,"nivel":3,"pregunta":"¿O₂ es compuesto o elemento?","opciones":["Elemento (dos átomos iguales)","Compuesto de C y O","Mezcla","Ácido"],"correcta":0,"explicacion":"Solo oxígeno."},{"id":243,"tema":19,"nivel":3,"pregunta":"¿H₂O es compuesto?","opciones":["Sí","No, es elemento","No, es mezcla heterogénea","Es solo un símbolo de fuerza"],"correcta":0,"explicacion":"H y O distintos unidos."},{"id":244,"tema":19,"nivel":4,"pregunta":"Fórmula indica…","opciones":["Tipos y cantidades de átomos","Solo el color","Solo la temperatura","Solo el volumen del frasco"],"correcta":0,"explicacion":"Es la 'receta' atómica."},{"id":245,"tema":19,"nivel":4,"pregunta":"NaCl contiene…","opciones":["Sodio y cloro","Solo oxígeno","Solo hidrógeno","Carbono y nitrógeno"],"correcta":0,"explicacion":"Na + Cl."},{"id":246,"tema":19,"nivel":1,"pregunta":"Respiramos principalmente…","opciones":["O₂","NaCl","Solo H₂O líquida","Fe"],"correcta":0,"explicacion":"Necesitamos oxígeno."},{"id":247,"tema":19,"nivel":2,"pregunta":"Exhalamos mucho…","opciones":["CO₂","NaCl sólido","Fe","Au"],"correcta":0,"explicacion":"Dióxido de carbono."},{"id":248,"tema":20,"nivel":1,"pregunta":"pH mide si algo es…","opciones":["Ácido, neutro o básico","Solo la masa","Solo el volumen","Solo la fuerza"],"correcta":0,"explicacion":"Escala de acidez."},{"id":249,"tema":20,"nivel":1,"pregunta":"pH 7 es…","opciones":["Neutro","Muy ácido","Muy básico","Imposible"],"correcta":0,"explicacion":"7 = neutro."},{"id":250,"tema":20,"nivel":1,"pregunta":"pH menor que 7 es…","opciones":["Ácido","Básico","Neutro exacto","Sin sustancia"],"correcta":0,"explicacion":"<7 ácido."},{"id":251,"tema":20,"nivel":2,"pregunta":"pH mayor que 7 es…","opciones":["Básico (alcalino)","Ácido","Neutro","Solo gas"],"correcta":0,"explicacion":">7 base."},{"id":252,"tema":20,"nivel":2,"pregunta":"El limón suele ser…","opciones":["Ácido","Básico","pH 7 exacto","Un metal"],"correcta":0,"explicacion":"Ácido cítrico."},{"id":253,"tema":20,"nivel":2,"pregunta":"El jabón suele ser…","opciones":["Básico","Muy ácido como limón","pH 0","Un elemento noble"],"correcta":0,"explicacion":"Muchos jabones son básicos."},{"id":254,"tema":20,"nivel":3,"pregunta":"Vinagre es…","opciones":["Ácido","Básico fuerte","pH 14","Neutro perfecto"],"correcta":0,"explicacion":"Ácido acético."},{"id":255,"tema":20,"nivel":3,"pregunta":"Bicarbonato en agua tiende a ser…","opciones":["Básico / poco alcalino","Muy ácido","pH 0","Sin pH"],"correcta":0,"explicacion":"Carácter básico suave."},{"id":256,"tema":20,"nivel":4,"pregunta":"Agua pura ≈","opciones":["pH 7","pH 0","pH 14","pH 1"],"correcta":0,"explicacion":"Neutra."},{"id":257,"tema":20,"nivel":4,"pregunta":"pH 1 comparado con pH 5…","opciones":["Más ácido","Más básico","Igual","Menos ácido"],"correcta":0,"explicacion":"Más bajo = más ácido."},{"id":258,"tema":20,"nivel":1,"pregunta":"Escala de pH va (aprox.) de…","opciones":["0 a 14","0 a 100","Solo 7","−273 a 100"],"correcta":0,"explicacion":"0–14 habitual."},{"id":259,"tema":20,"nivel":2,"pregunta":"Una base al tacto puede sentirse…","opciones":["Resbalosa","Como arena siempre","Como metal líquido","Sin ninguna sensación"],"correcta":0,"explicacion":"Característica típica (¡cuidado, no probar!)."},{"id":260,"tema":20,"nivel":3,"pregunta":"Ácidos fuertes pueden…","opciones":["Ser corrosivos","Ser siempre dulces","No reaccionar jamás","Medir masa"],"correcta":0,"explicacion":"Requieren cuidado."},{"id":261,"tema":21,"nivel":1,"pregunta":"Energía cinética es la del…","opciones":["Movimiento","Reposo en altura solo","Solo el Sol","Solo el calor estático"],"correcta":0,"explicacion":"Objeto en movimiento."},{"id":262,"tema":21,"nivel":1,"pregunta":"Energía potencial es…","opciones":["Energía guardada (por posición/estado)","Solo movimiento","Solo electricidad en cables","Solo sonido"],"correcta":0,"explicacion":"Almacenada."},{"id":263,"tema":21,"nivel":1,"pregunta":"Energía térmica se relaciona con…","opciones":["Calor / agitación de partículas","Solo luz solar directa","Solo altura","Solo velocidad de un auto"],"correcta":0,"explicacion":"Calor."},{"id":264,"tema":21,"nivel":2,"pregunta":"Energía solar viene del…","opciones":["Sol","Centro de la Tierra solo","Viento solo","Petróleo solo"],"correcta":0,"explicacion":"Radiación solar."},{"id":265,"tema":21,"nivel":2,"pregunta":"Pelota rodando tiene…","opciones":["Cinética","Solo potencial de química","Solo solar","Ninguna"],"correcta":0,"explicacion":"Está en movimiento."},{"id":266,"tema":21,"nivel":2,"pregunta":"Pelota en una mesa alta tiene…","opciones":["Potencial","Solo cinética de viento","Solo térmica del Sol obligatoria","Solo química de NaCl"],"correcta":0,"explicacion":"Por su posición."},{"id":267,"tema":21,"nivel":3,"pregunta":"En una montaña rusa, arriba hay más…","opciones":["Potencial","Cinética máxima","Solo química","Solo pH"],"correcta":0,"explicacion":"Altura → potencial."},{"id":268,"tema":21,"nivel":3,"pregunta":"Al bajar la montaña rusa aumenta…","opciones":["Cinética","Solo el número atómico","Solo el volumen","Solo el pH"],"correcta":0,"explicacion":"Más velocidad → más cinética."},{"id":269,"tema":21,"nivel":4,"pregunta":"El Sol calienta tu piel: energía…","opciones":["Solar que se percibe como térmica","Solo potencial gravitatoria","Solo cinética de protones libres en tu mano","Solo química de la sal"],"correcta":0,"explicacion":"Solar → calor."},{"id":270,"tema":21,"nivel":4,"pregunta":"La energía se transforma…","opciones":["De unas formas a otras","Se crea de la nada siempre","Se destruye siempre al 100%","No cambia nunca de forma"],"correcta":0,"explicacion":"Conservación/transformación."},{"id":271,"tema":21,"nivel":1,"pregunta":"Correr implica mucha energía…","opciones":["Cinética","Solo potencial de mesa","Solo pH","Solo símbolos"],"correcta":0,"explicacion":"Tu cuerpo se mueve."},{"id":272,"tema":21,"nivel":2,"pregunta":"Agua en una represa en lo alto:","opciones":["Potencial","Solo cinética ya","Solo eléctrica ya en el lago quieto","Solo química de O₂"],"correcta":0,"explicacion":"Altura → potencial."},{"id":273,"tema":21,"nivel":3,"pregunta":"Frotar manos: mecánica →","opciones":["Térmica","Número atómico","Volumen","pH"],"correcta":0,"explicacion":"Fricción genera calor."},{"id":274,"tema":22,"nivel":1,"pregunta":"Energías renovables…","opciones":["Se renuevan naturalmente","Se agotan como el petróleo siempre","No existen","Solo son el carbón"],"correcta":0,"explicacion":"No se agotan al usarse como los fósiles."},{"id":275,"tema":22,"nivel":1,"pregunta":"Energía solar usa…","opciones":["El Sol","Solo petróleo","Solo carbón","Solo gas natural"],"correcta":0,"explicacion":"Paneles / calor del Sol."},{"id":276,"tema":22,"nivel":1,"pregunta":"Energía eólica usa…","opciones":["El viento","Solo agua del grifo","Solo uranio","Solo leña"],"correcta":0,"explicacion":"Molinos / turbinas."},{"id":277,"tema":22,"nivel":2,"pregunta":"Hidroeléctrica usa…","opciones":["Agua en movimiento","Solo viento","Solo Sol directo en paneles","Solo carbón"],"correcta":0,"explicacion":"Represas / turbinas hídricas."},{"id":278,"tema":22,"nivel":2,"pregunta":"Geotérmica usa…","opciones":["Calor del interior de la Tierra","Solo viento","Solo olas siempre","Solo petróleo"],"correcta":0,"explicacion":"Calor terrestre."},{"id":279,"tema":22,"nivel":2,"pregunta":"Biomasa usa…","opciones":["Materia orgánica","Solo silicio","Solo cobre","Solo vacíos"],"correcta":0,"explicacion":"Restos orgánicos / leña, etc."},{"id":280,"tema":22,"nivel":3,"pregunta":"¿El petróleo es renovable a escala humana?","opciones":["No","Sí, se forma en un día","Sí, como el viento","Sí, como el Sol"],"correcta":0,"explicacion":"Tarda millones de años."},{"id":281,"tema":22,"nivel":3,"pregunta":"Ventaja de renovables:","opciones":["Menor agotamiento y suele menos contaminación","Contaminan siempre más","Se acaban en una semana","No producen energía"],"correcta":0,"explicacion":"Más sostenibles."},{"id":282,"tema":22,"nivel":4,"pregunta":"Panel en el techo:","opciones":["Solar","Eólica","Hidroeléctrica","Geotérmica pura"],"correcta":0,"explicacion":"Captura Sol."},{"id":283,"tema":22,"nivel":4,"pregunta":"Molino de viento:","opciones":["Eólica","Solar de panel","Hidro de represa","Biomasa de horno"],"correcta":0,"explicacion":"Viento → electricidad."},{"id":284,"tema":22,"nivel":1,"pregunta":"Una represa aprovecha energía…","opciones":["Hidroeléctrica / potencial del agua","Solo eólica","Solo geotérmica","Solo nuclear doméstica"],"correcta":0,"explicacion":"Agua → turbinas."},{"id":285,"tema":22,"nivel":2,"pregunta":"¿El Sol se considera renovable?","opciones":["Sí","No","Solo de noche","Solo en invierno"],"correcta":0,"explicacion":"Disponible a diario."},{"id":286,"tema":22,"nivel":3,"pregunta":"Cuidar renovables ayuda a…","opciones":["Cuidar el planeta y recursos","Aumentar el pH del jabón","Crear más protones","Eliminar el oxígeno"],"correcta":0,"explicacion":"Sostenibilidad."},{"id":287,"tema":23,"nivel":1,"pregunta":"El oxígeno que respiramos es…","opciones":["O₂","CO₂","NaCl","H₂O solo líquida"],"correcta":0,"explicacion":"O₂ en el aire."},{"id":288,"tema":23,"nivel":1,"pregunta":"El gas que exhalamos en cantidad notable es…","opciones":["CO₂","O₂ puro solamente","NaCl gas","Fe vapor"],"correcta":0,"explicacion":"Dióxido de carbono."},{"id":289,"tema":23,"nivel":1,"pregunta":"¿Hay oxígeno en el aire?","opciones":["Sí, cerca del 21%","No","Solo 100% oxígeno","Solo 1%"],"correcta":0,"explicacion":"Aprox. 21% O₂."},{"id":290,"tema":23,"nivel":2,"pregunta":"Las plantas en la fotosíntesis usan…","opciones":["CO₂","Solo NaCl","Solo Fe","Solo N₂ para azúcar directo"],"correcta":0,"explicacion":"Toman CO₂."},{"id":291,"tema":23,"nivel":2,"pregunta":"Las plantas liberan…","opciones":["O₂","Solo CO₂ siempre","Solo sal","Solo nitrógeno útil como azúcar"],"correcta":0,"explicacion":"Producen oxígeno."},{"id":292,"tema":23,"nivel":2,"pregunta":"Fórmula del dióxido de carbono:","opciones":["CO₂","H₂O","O₂","NaCl"],"correcta":0,"explicacion":"CO₂."},{"id":293,"tema":23,"nivel":3,"pregunta":"Relación seres vivos-plantas:","opciones":["Ellos O₂↔ nosotros CO₂ (ciclo)","No hay relación","Solo compiten por NaCl","Solo por hierro"],"correcta":0,"explicacion":"Intercambio de gases."},{"id":294,"tema":23,"nivel":3,"pregunta":"Sin oxígeno, los humanos…","opciones":["No pueden vivir bien","Viven igual","Solo necesitan NaCl","Solo necesitan CO₂ para vivir"],"correcta":0,"explicacion":"Necesitamos O₂."},{"id":295,"tema":23,"nivel":4,"pregunta":"¿Por qué cuidar bosques ayuda al aire?","opciones":["Aportan O₂ y usan CO₂","Crean petróleo","Eliminan el nitrógeno útil siempre","Suben el pH del jabón"],"correcta":0,"explicacion":"Fotosíntesis."},{"id":296,"tema":23,"nivel":4,"pregunta":"Combustión produce mucho…","opciones":["CO₂ (entre otros)","Solo O₂ puro","Solo H₂","Solo Fe"],"correcta":0,"explicacion":"Quemar genera CO₂."},{"id":297,"tema":23,"nivel":1,"pregunta":"¿O₂ es un gas?","opciones":["Sí","No, es un metal","No, es un líquido siempre","Es un sólido a temperatura ambiente habitual"],"correcta":0,"explicacion":"Gas a T ambiente."},{"id":298,"tema":23,"nivel":2,"pregunta":"¿CO₂ es compuesto?","opciones":["Sí","No, es elemento","Es mezcla de ensalada","Es solo un símbolo de fuerza"],"correcta":0,"explicacion":"C y O."},{"id":299,"tema":23,"nivel":3,"pregunta":"Inhalás… y exhalás…","opciones":["O₂ … CO₂","CO₂ … O₂ solamente al revés siempre en reposo","NaCl … Fe","H₂ … He"],"correcta":0,"explicacion":"Respiración básica."},{"id":300,"tema":24,"nivel":1,"pregunta":"La respiración celular sirve para…","opciones":["Obtener energía","Crear hierro","Medir pH","Fabricar NaCl"],"correcta":0,"explicacion":"Energía para vivir."},{"id":301,"tema":24,"nivel":1,"pregunta":"Para obtener energía las células usan…","opciones":["Oxígeno y nutrientes","Solo plástico","Solo cobre","Solo viento"],"correcta":0,"explicacion":"Combustible + O₂."},{"id":302,"tema":24,"nivel":1,"pregunta":"Un desecho de la respiración es…","opciones":["CO₂","O₂ puro como desecho principal","NaCl sólido","Au"],"correcta":0,"explicacion":"Exhalamos CO₂."},{"id":303,"tema":24,"nivel":2,"pregunta":"La glucosa de los alimentos es…","opciones":["Un nutriente energético","Un metal","Un gas noble","Un aislante eléctrico"],"correcta":0,"explicacion":"'Combustible' biológico."},{"id":304,"tema":24,"nivel":2,"pregunta":"Al correr respirás más porque…","opciones":["Necesitás más O₂ y energía","Baja tu número atómico","Sube tu volumen fijo","Creás más neutrones"],"correcta":0,"explicacion":"Más demanda energética."},{"id":305,"tema":24,"nivel":2,"pregunta":"Sin oxígeno, sacar energía de la comida…","opciones":["Es mucho más difícil / incompleto","Es igual de fácil","No hace falta comer","Solo hace falta NaCl"],"correcta":0,"explicacion":"O₂ es clave."},{"id":306,"tema":24,"nivel":3,"pregunta":"Comida + oxígeno →","opciones":["Energía + CO₂ + agua","Solo hierro","Solo sal","Solo viento"],"correcta":0,"explicacion":"Resumen simplificado."},{"id":307,"tema":24,"nivel":3,"pregunta":"¿Respirar y fotosíntesis se relacionan?","opciones":["Sí, intercambian O₂ y CO₂","No","Solo por el pH","Solo por la densidad"],"correcta":0,"explicacion":"Ciclo de gases."},{"id":308,"tema":24,"nivel":4,"pregunta":"La energía del cuerpo finalmente permite…","opciones":["Moverte, pensar, mantener calor…","Crear elementos nuevos en la tabla","Cambiar tu Z","Fabricar kelvin"],"correcta":0,"explicacion":"Funciones vitales."},{"id":309,"tema":24,"nivel":4,"pregunta":"¿Es lo mismo respiración pulmonar y celular?","opciones":["Están relacionadas pero no son idénticas","Son exactamente lo mismo siempre","No tienen relación","Solo ocurre en plantas"],"correcta":0,"explicacion":"Una lleva O₂; la otra lo usa en células."},{"id":310,"tema":24,"nivel":1,"pregunta":"¿Por qué comemos?","opciones":["Para obtener energía y materiales","Solo por costumbre sin energía","Para crear CO₂ únicamente","Para bajar el número atómico"],"correcta":0,"explicacion":"Nutrientes = energía y materia."},{"id":311,"tema":24,"nivel":2,"pregunta":"El agua también aparece como…","opciones":["Producto de la respiración celular","Único reactivo metálico","Elemento Fe","Gas noble"],"correcta":0,"explicacion":"Se forma H₂O también."},{"id":312,"tema":24,"nivel":3,"pregunta":"Más ejercicio →","opciones":["Más necesidad de oxígeno","Menos necesidad de comer energía","Menos CO₂ siempre","Cero metabolismo"],"correcta":0,"explicacion":"Aumenta el metabolismo energético."}],"flashcards":[{"cat":"Símbolos","frente":"H","dorso":"Hidrógeno"},{"cat":"Símbolos","frente":"O","dorso":"Oxígeno"},{"cat":"Símbolos","frente":"C","dorso":"Carbono"},{"cat":"Símbolos","frente":"N","dorso":"Nitrógeno"},{"cat":"Símbolos","frente":"Na","dorso":"Sodio"},{"cat":"Símbolos","frente":"Cl","dorso":"Cloro"},{"cat":"Símbolos","frente":"Fe","dorso":"Hierro"},{"cat":"Símbolos","frente":"Au","dorso":"Oro"},{"cat":"Símbolos","frente":"He","dorso":"Helio"},{"cat":"Símbolos","frente":"Ca","dorso":"Calcio"},{"cat":"Unidades","frente":"Kilogramo (kg)","dorso":"Unidad de masa"},{"cat":"Unidades","frente":"Litro (L)","dorso":"Unidad de volumen"},{"cat":"Unidades","frente":"Kelvin (K)","dorso":"Unidad de temperatura"},{"cat":"Unidades","frente":"Newton (N)","dorso":"Unidad de fuerza"},{"cat":"Unidades","frente":"g/cm³","dorso":"Unidad típica de densidad"},{"cat":"Unidades","frente":"°C","dorso":"Grados Celsius (temperatura)"},{"cat":"Cambios de estado","frente":"Fusión","dorso":"Sólido → líquido (derretir)"},{"cat":"Cambios de estado","frente":"Solidificación","dorso":"Líquido → sólido (congelar)"},{"cat":"Cambios de estado","frente":"Vaporización","dorso":"Líquido → gas"},{"cat":"Cambios de estado","frente":"Condensación","dorso":"Gas → líquido"},{"cat":"Cambios de estado","frente":"Evaporación","dorso":"Vaporización en la superficie del líquido"},{"cat":"Cambios de estado","frente":"Ebullición","dorso":"Vaporización en todo el líquido (hierve)"},{"cat":"Átomo","frente":"Protón","dorso":"Carga positiva (+), en el núcleo"},{"cat":"Átomo","frente":"Neutrón","dorso":"Sin carga (0), en el núcleo"},{"cat":"Átomo","frente":"Electrón","dorso":"Carga negativa (−), alrededor del núcleo"},{"cat":"Átomo","frente":"Núcleo","dorso":"Centro del átomo (protones + neutrones)"},{"cat":"Átomo","frente":"Número atómico","dorso":"Cantidad de protones (= identidad del elemento)"},{"cat":"Átomo","frente":"Átomo neutro","dorso":"Misma cantidad de protones y electrones"},{"cat":"Fórmulas","frente":"H₂O","dorso":"Agua (2 hidrógenos + 1 oxígeno)"},{"cat":"Fórmulas","frente":"CO₂","dorso":"Dióxido de carbono"},{"cat":"Fórmulas","frente":"O₂","dorso":"Oxígeno molecular (el que respiramos)"},{"cat":"Fórmulas","frente":"NaCl","dorso":"Sal de mesa (sodio + cloro)"},{"cat":"Energía","frente":"Energía cinética","dorso":"Energía del movimiento"},{"cat":"Energía","frente":"Energía potencial","dorso":"Energía guardada (por posición o estado)"},{"cat":"Energía","frente":"Energía térmica","dorso":"Relacionada con el calor"},{"cat":"Energía","frente":"Energía solar","dorso":"Energía que llega del Sol"},{"cat":"Energía","frente":"Eólica","dorso":"Energía renovable del viento"},{"cat":"Energía","frente":"Hidroeléctrica","dorso":"Energía del agua en movimiento"},{"cat":"pH","frente":"pH < 7","dorso":"Ácido (ej: limón, vinagre)"},{"cat":"pH","frente":"pH = 7","dorso":"Neutro (agua pura)"},{"cat":"pH","frente":"pH > 7","dorso":"Básico / alcalino (ej: jabón)"},{"cat":"pH","frente":"Escala de pH","dorso":"Va aproximadamente de 0 a 14"},{"cat":"Instrumentos","frente":"Balanza","dorso":"Mide masa"},{"cat":"Instrumentos","frente":"Probeta","dorso":"Mide volumen de líquidos"},{"cat":"Instrumentos","frente":"Termómetro","dorso":"Mide temperatura"},{"cat":"Instrumentos","frente":"Dinamómetro","dorso":"Mide fuerzas (newtons)"},{"cat":"Conceptos","frente":"Densidad","dorso":"D = masa / volumen"},{"cat":"Conceptos","frente":"Conductor eléctrico","dorso":"Deja pasar la corriente (metales)"},{"cat":"Conceptos","frente":"Aislante eléctrico","dorso":"No deja pasar bien la corriente (plástico)"},{"cat":"Conceptos","frente":"Cambio físico","dorso":"Misma sustancia (ej: derretir hielo)"},{"cat":"Conceptos","frente":"Cambio químico","dorso":"Sustancia nueva (ej: quemar papel)"},{"cat":"Conceptos","frente":"Mezcla homogénea","dorso":"Se ve uniforme (agua con azúcar)"},{"cat":"Conceptos","frente":"Mezcla heterogénea","dorso":"Se ven partes distintas (ensalada)"}]};
+const LETTERS = ["A","B","C","D"];
+const STORAGE_KEY = "mi_fisico_quimica_v1";
+
+const defaultState = () => ({
+  answered: 0,
+  correct: 0,
+  wrong: 0,
+  byTopic: {},
+  errors: {}, // id -> {id, wrongChoice, correct, tema, wrongCount, recovered, nextReview, lastWrong}
+  history: [], // {t, ok}
+  examBest: null,
+  seenQuiz: [],
+  flashIdx: 0
+});
+
+function loadState(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(!raw) return defaultState();
+    return Object.assign(defaultState(), JSON.parse(raw));
+  }catch(e){ return defaultState(); }
+}
+function saveState(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(S)); }
+
+let S = loadState();
+let view = "home";
+let quiz = null;
+let exam = null;
+let theoryId = null;
+let flashCat = "Todas";
+let flashFlipped = false;
+
+const $ = (sel, el=document) => el.querySelector(sel);
+const app = $("#app");
+const nav = $("#nav");
+
+function pct(){ return S.answered ? Math.round(100*S.correct/S.answered) : 0; }
+function mastery(){
+  const map = {};
+  DATA.theory.forEach(t => {
+    const st = S.byTopic[t.id] || {ok:0, bad:0};
+    const tot = st.ok + st.bad;
+    const p = tot ? st.ok/tot : 0;
+    map[t.id] = {tot, p, ok:st.ok, bad:st.bad, title:t.titulo};
+  });
+  return map;
+}
+function weakTopics(){
+  return Object.values(mastery())
+    .filter(x => x.tot >= 3 && x.p < 0.7)
+    .sort((a,b)=>a.p-b.p);
+}
+function strongTopics(){
+  return Object.values(mastery())
+    .filter(x => x.tot >= 5 && x.p >= 0.8)
+    .sort((a,b)=>b.p-a.p);
+}
+function overallProgress(){
+  const m = mastery();
+  const studied = Object.values(m).filter(x=>x.tot>0).length;
+  return Math.round(100 * studied / DATA.theory.length);
+}
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+function qById(id){ return DATA.questions.find(q=>q.id===id); }
+function topicTitle(id){ const t=DATA.theory.find(x=>x.id===id); return t?t.titulo:("Tema "+id); }
+
+function recordAnswer(q, choice, fromExam){
+  const ok = choice === q.correcta;
+  S.answered++;
+  if(ok) S.correct++; else S.wrong++;
+  if(!S.byTopic[q.tema]) S.byTopic[q.tema]={ok:0,bad:0};
+  if(ok) S.byTopic[q.tema].ok++; else S.byTopic[q.tema].bad++;
+  S.history.push({t:Date.now(), ok});
+  if(S.history.length>200) S.history = S.history.slice(-200);
+
+  const err = S.errors[q.id];
+  if(!ok){
+    S.errors[q.id] = {
+      id:q.id, wrongChoice:choice, correct:q.correcta, tema:q.tema,
+      wrongCount: (err?err.wrongCount:0)+1,
+      recovered:false,
+      nextReview: Date.now() + 3*60*1000, // no inmediata
+      lastWrong: Date.now()
+    };
+  } else if(err){
+    // recuperada pero re-chequear más tarde
+    S.errors[q.id] = Object.assign({}, err, {
+      recovered:true,
+      nextReview: Date.now() + 24*60*60*1000,
+      lastOk: Date.now()
+    });
+  }
+  saveState();
+  return ok;
+}
+
+function pickQuizQuestions(nivel, mode){
+  let pool = DATA.questions.slice();
+  if(nivel && nivel!=="all") pool = pool.filter(q=>q.nivel===Number(nivel));
+  if(mode==="errors"){
+    const ids = Object.keys(S.errors).map(Number).filter(id=>{
+      const e=S.errors[id];
+      return e && !e.recovered;
+    });
+    pool = ids.map(qById).filter(Boolean);
+    return shuffle(pool);
+  }
+  if(mode==="weak"){
+    const weak = weakTopics().map(w=>DATA.theory.find(t=>t.titulo===w.title)?.id).filter(Boolean);
+    if(weak.length) pool = pool.filter(q=>weak.includes(q.tema));
+  }
+
+  // intercalar fallos maduros (no inmediatos)
+  const dueErrors = Object.values(S.errors)
+    .filter(e => Date.now() >= (e.nextReview||0))
+    .map(e => qById(e.id))
+    .filter(Boolean);
+
+  const fresh = shuffle(pool.filter(q => !S.seenQuiz.includes(q.id) || S.seenQuiz.length > pool.length*0.8));
+  const mixed = [];
+  let ei=0, fi=0;
+  while(mixed.length < Math.min(40, pool.length) && (fi<fresh.length || ei<dueErrors.length)){
+    if(ei<dueErrors.length && mixed.length % 3 === 2){
+      mixed.push(dueErrors[ei++]);
+    } else if(fi<fresh.length){
+      mixed.push(fresh[fi++]);
+    } else if(ei<dueErrors.length){
+      mixed.push(dueErrors[ei++]);
+    } else break;
+  }
+  // unique by id
+  const seen = new Set();
+  return mixed.filter(q=>{ if(seen.has(q.id)) return false; seen.add(q.id); return true; });
+}
+
+function setNav(name){
+  nav.querySelectorAll("button").forEach(b=>b.classList.toggle("on", b.dataset.go===name));
+}
+
+function render(){
+  if(view==="home") renderHome();
+  else if(view==="theory") renderTheoryList();
+  else if(view==="theoryDetail") renderTheoryDetail();
+  else if(view==="quiz") renderQuizSetup();
+  else if(view==="quizPlay") renderQuizPlay();
+  else if(view==="exam") renderExamSetup();
+  else if(view==="examPlay") renderExamPlay();
+  else if(view==="examResult") renderExamResult();
+  else if(view==="errors") renderErrors();
+  else if(view==="weak") renderWeak();
+  else if(view==="flash") renderFlash();
+  else if(view==="progress") renderProgress();
+}
+
+function shell(title, backTo, body, navName){
+  setNav(navName||"home");
+  app.innerHTML = `
+    <div class="top">
+      <div class="logo">🧪</div>
+      <div class="brand"><h1>MI FÍSICO-QUÍMICA</h1><p>Aprendé desde cero, a tu ritmo</p></div>
+    </div>
+    <div class="progress-wrap" title="Avance general"><div class="progress-bar" style="width:${overallProgress()}%"></div></div>
+    ${title?`<div class="view-title">${backTo?`<button class="back" data-back="${backTo}">←</button>`:""}<h2>${title}</h2></div>`:""}
+    ${body}
+  `;
+  app.querySelectorAll("[data-back]").forEach(b=>b.onclick=()=>{ view=b.dataset.back; render(); });
+  bindCommon();
+}
+
+function bindCommon(){
+  app.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{
+    view=b.dataset.go;
+    if(view==="quiz") quiz=null;
+    if(view==="exam") exam=null;
+    theoryId=null;
+    render();
+  });
+}
+
+function renderHome(){
+  const errCount = Object.values(S.errors).filter(e=>!e.recovered).length;
+  const recovered = Object.values(S.errors).filter(e=>e.recovered).length;
+  shell(null,null,`
+    <div class="card">
+      <h2 style="margin:0 0 8px">Panel de avance</h2>
+      <div class="stats">
+        <div class="stat"><b>${S.answered}</b><small>Respondidas</small></div>
+        <div class="stat"><b>${pct()}%</b><small>Aciertos</small></div>
+        <div class="stat"><b>${errCount}</b><small>Por repas</small></div>
+      </div>
+      <p class="chip" style="margin:10px 0 0">Temas tocados: ${Object.keys(S.byTopic).length}/24 · Recuperadas: ${recovered}</p>
+    </div>
+    <div class="grid">
+      <button class="menu-btn" data-go="theory"><span class="ic">📘</span><strong>Apuntes y teoría</strong><span>Explicaciones simples con ejemplos</span></button>
+      <button class="menu-btn" data-go="quiz"><span class="ic">🎮</span><strong>Practicar (Preguntados)</strong><span>4 opciones · confirmar · feedback</span></button>
+      <button class="menu-btn" data-go="exam"><span class="ic">📝</span><strong>Examen simulado</strong><span>20 preguntas · nota de 1 a 10</span></button>
+      <button class="menu-btn" data-go="errors"><span class="ic">🔁</span><strong>Mis errores</strong><span>${errCount} para repasar</span></button>
+      <button class="menu-btn" data-go="weak"><span class="ic">🎯</span><strong>Temas a practicar</strong><span>Donde más te equivocás</span></button>
+      <button class="menu-btn" data-go="flash"><span class="ic">🃏</span><strong>Tarjetas de memoria</strong><span>Tocá para dar vuelta</span></button>
+      <button class="menu-btn" data-go="progress"><span class="ic">📊</span><strong>Progreso y estadísticas</strong><span>Tu historial guardado</span></button>
+      <button class="menu-btn" data-go="quiz"><span class="ic">⭐</span><strong>Seguir practicando</strong><span>El modo principal de estudio</span></button>
+    </div>
+  `,"home");
+}
+
+function renderTheoryList(){
+  const list = DATA.theory.map(t=>`
+    <button class="topic" data-tema="${t.id}"><span class="ic">${t.icono}</span>
+      <div><strong>${t.id}. ${t.titulo}</strong><br><small>Explicación · ejemplo · resumen · mini-quiz</small></div>
+    </button>`).join("");
+  shell("Apuntes y teoría","home",`<div class="card">${list}</div>`,"theory");
+  app.querySelectorAll("[data-tema]").forEach(b=>b.onclick=()=>{ theoryId=Number(b.dataset.tema); view="theoryDetail"; render(); });
+}
+
+function renderTheoryDetail(){
+  const t = DATA.theory.find(x=>x.id===theoryId);
+  const mini = shuffle(DATA.questions.filter(q=>q.tema===t.id)).slice(0,3);
+  shell(t.titulo,"theory",`
+    <div class="card theory">
+      <div class="theory-illu">${t.icono}</div>
+      <h3>Explicación sencilla</h3>
+      <p>${t.explicacion}</p>
+      <h3>Ejemplo de la vida cotidiana</h3>
+      <p>${t.ejemplo}</p>
+      <h3>Resumen importante</h3>
+      <p><strong>${t.resumen}</strong></p>
+      <h3>¿Entendiste? Probá estas</h3>
+      <div id="mini"></div>
+      <button class="btn" data-go="quiz">Practicar este tema en Preguntados</button>
+    </div>
+  `,"theory");
+  const box = $("#mini");
+  mini.forEach((q,i)=>{
+    const div=document.createElement("div");
+    div.className="list-item";
+    div.innerHTML=`<strong>${i+1}. ${q.pregunta}</strong>`+
+      q.opciones.map((o,j)=>`<button class="opt" data-qi="${q.id}" data-c="${j}"><span class="letter">${LETTERS[j]}</span><span>${o}</span></button>`).join("");
+    box.appendChild(div);
+  });
+  box.querySelectorAll(".opt").forEach(btn=>{
+    btn.onclick=()=>{
+      const q=qById(Number(btn.dataset.qi));
+      const c=Number(btn.dataset.c);
+      const ok=c===q.correcta;
+      const parent=btn.parentElement;
+      parent.querySelectorAll(".opt").forEach(o=>{
+        o.disabled=true;
+        const jj=Number(o.dataset.c);
+        if(jj===q.correcta) o.classList.add("correct");
+        if(jj===c && !ok) o.classList.add("wrong");
+      });
+      recordAnswer(q,c,false);
+      const fb=document.createElement("div");
+      fb.className="feedback "+(ok?"ok":"bad");
+      fb.textContent=(ok?"¡Bien! ":"Incorrecto. La correcta es "+LETTERS[q.correcta]+". ")+q.explicacion;
+      parent.appendChild(fb);
+    };
+  });
+}
+
+function renderQuizSetup(){
+  shell("Practicar como Preguntados","home",`
+    <div class="card">
+      <p>Una pregunta por vez · A B C D · Confirmá · Feedback inmediato · ${DATA.questions.length} preguntas en el banco</p>
+      <p><strong>Elegí dificultad</strong></p>
+      <div class="select-nivel" id="niveles">
+        <button data-n="all" class="on">Todas</button>
+        <button data-n="1">1 Muy fácil</button>
+        <button data-n="2">2 Fácil</button>
+        <button data-n="3">3 Intermedio</button>
+        <button data-n="4">4 Difícil</button>
+      </div>
+      <button class="btn" id="startQuiz">Empezar a practicar</button>
+      <button class="btn secondary" data-go="errors">Solo mis errores</button>
+      <button class="btn secondary" id="startWeak">Temas débiles</button>
+    </div>
+  `,"quiz");
+  let nivel="all";
+  $("#niveles").onclick=e=>{
+    const b=e.target.closest("button[data-n]"); if(!b) return;
+    nivel=b.dataset.n;
+    $("#niveles").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));
+  };
+  $("#startQuiz").onclick=()=>startQuiz(nivel,"normal");
+  $("#startWeak").onclick=()=>startQuiz(nivel,"weak");
+}
+
+function startQuiz(nivel, mode){
+  const list = pickQuizQuestions(nivel, mode);
+  if(!list.length){
+    alert(mode==="errors"?"Todavía no tenés errores guardados. ¡Practicá primero!":"No hay preguntas para ese filtro.");
+    return;
+  }
+  quiz = { list, i:0, selected:null, confirmed:false, mode, nivel };
+  view="quizPlay";
+  render();
+}
+
+function renderQuizPlay(){
+  const q = quiz.list[quiz.i];
+  if(!q){ view="quiz"; render(); return; }
+  const n = quiz.i+1, tot=quiz.list.length;
+  shell(`Pregunta ${n} / ${tot}`,"quiz",`
+    <div class="card">
+      <div class="q-meta">
+        <span class="badge">${topicTitle(q.tema)}</span>
+        <span class="pill">Nivel ${q.nivel}</span>
+      </div>
+      <p class="q-text">${q.pregunta}</p>
+      <div id="opts"></div>
+      <div id="fb"></div>
+      <button class="btn" id="confirm" ${quiz.selected===null||quiz.confirmed?"disabled":""}>CONFIRMAR RESPUESTA</button>
+      <button class="btn secondary hidden" id="next">Siguiente pregunta</button>
+    </div>
+  `,"quiz");
+  const opts=$("#opts");
+  q.opciones.forEach((o,j)=>{
+    const b=document.createElement("button");
+    b.className="opt"+(quiz.selected===j?" selected":"");
+    b.innerHTML=`<span class="letter">${LETTERS[j]}</span><span>${o}</span>`;
+    if(!quiz.confirmed){
+      b.onclick=()=>{ quiz.selected=j; render(); };
+    } else {
+      b.disabled=true;
+      if(j===q.correcta) b.classList.add("correct");
+      if(j===quiz.selected && j!==q.correcta) b.classList.add("wrong");
+    }
+    opts.appendChild(b);
+  });
+  if(quiz.confirmed){
+    const ok = quiz.selected===q.correcta;
+    $("#fb").innerHTML=`<div class="feedback ${ok?"ok":"bad"}"><strong>${ok?"¡Correcto!":"Incorrecto"}</strong><br>Respuesta correcta: <strong>${LETTERS[q.correcta]}) ${q.opciones[q.correcta]}</strong><br>${q.explicacion}</div>`;
+    $("#confirm").classList.add("hidden");
+    $("#next").classList.remove("hidden");
+    $("#next").onclick=()=>{
+      S.seenQuiz.push(q.id);
+      if(S.seenQuiz.length>500) S.seenQuiz=S.seenQuiz.slice(-400);
+      saveState();
+      quiz.i++; quiz.selected=null; quiz.confirmed=false;
+      if(quiz.i>=quiz.list.length){
+        alert("¡Terminaste este bloque! Respondidas en total: "+S.answered+" · Aciertos: "+pct()+"%");
+        view="quiz"; render(); return;
+      }
+      render();
+    };
+  } else {
+    $("#confirm").onclick=()=>{
+      if(quiz.selected===null) return;
+      recordAnswer(q, quiz.selected, false);
+      quiz.confirmed=true;
+      render();
+    };
+  }
+}
+
+function renderExamSetup(){
+  shell("Examen simulado","home",`
+    <div class="card">
+      <p>20 preguntas al azar. <strong>No</strong> verás si acertaste hasta el final.</p>
+      <ul>
+        <li>Nota de 1 a 10</li>
+        <li>Porcentaje y errores</li>
+        <li>Temas a reforzar</li>
+      </ul>
+      ${S.examBest!==null?`<p class="chip">Mejor nota anterior: <strong>${S.examBest}/10</strong></p>`:""}
+      <button class="btn accent" id="startExam">Comenzar examen</button>
+    </div>
+  `,"exam");
+  $("#startExam").onclick=()=>{
+    const list = shuffle(DATA.questions).slice(0,20);
+    exam = { list, i:0, answers: Array(20).fill(null) };
+    view="examPlay"; render();
+  };
+}
+
+function renderExamPlay(){
+  const q = exam.list[exam.i];
+  const n=exam.i+1;
+  shell(`Examen · ${n}/20`,"exam",`
+    <div class="card">
+      <div class="q-meta"><span class="badge">${topicTitle(q.tema)}</span></div>
+      <p class="q-text">${q.pregunta}</p>
+      <div id="opts"></div>
+      <div class="row">
+        <button class="btn secondary" id="prev" ${exam.i===0?"disabled":""}>Anterior</button>
+        <button class="btn" id="next">${exam.i===19?"Finalizar":"Siguiente"}</button>
+      </div>
+    </div>
+  `,"exam");
+  const opts=$("#opts");
+  q.opciones.forEach((o,j)=>{
+    const b=document.createElement("button");
+    b.className="opt"+(exam.answers[exam.i]===j?" selected":"");
+    b.innerHTML=`<span class="letter">${LETTERS[j]}</span><span>${o}</span>`;
+    b.onclick=()=>{ exam.answers[exam.i]=j; render(); };
+    opts.appendChild(b);
+  });
+  $("#prev").onclick=()=>{ if(exam.i>0){ exam.i--; render(); } };
+  $("#next").onclick=()=>{
+    if(exam.answers[exam.i]===null){ alert("Elegí una opción antes de continuar."); return; }
+    if(exam.i<19){ exam.i++; render(); }
+    else finishExam();
+  };
+}
+
+function finishExam(){
+  let ok=0;
+  const badThemes={};
+  exam.list.forEach((q,i)=>{
+    const c=exam.answers[i];
+    const good = c===q.correcta;
+    if(good) ok++;
+    recordAnswer(q,c,true);
+    if(!good){
+      badThemes[q.tema]=(badThemes[q.tema]||0)+1;
+    }
+  });
+  const nota = Math.max(1, Math.round((ok/20)*10));
+  if(S.examBest===null || nota>S.examBest){ S.examBest=nota; saveState(); }
+  exam.result = { ok, bad:20-ok, nota, pct:Math.round(100*ok/20), badThemes };
+  view="examResult"; render();
+}
+
+function renderExamResult(){
+  const r=exam.result;
+  const temas = Object.entries(r.badThemes).sort((a,b)=>b[1]-a[1])
+    .map(([id,n])=>`<div class="list-item"><strong>${topicTitle(Number(id))}</strong><span class="chip">${n} error(es) en el examen</span></div>`).join("")
+    || `<p class="empty">¡Excelente! No hay temas débiles en este examen.</p>`;
+  shell("Resultado del examen","exam",`
+    <div class="card" style="text-align:center">
+      <div class="exam-score">${r.nota}/10</div>
+      <p>Aciertos: <strong>${r.ok}/20</strong> (${r.pct}%) · Incorrectas: <strong>${r.bad}</strong></p>
+      <button class="btn" id="retry">Volver a rendir</button>
+      <button class="btn secondary" data-go="errors">Repasar errores</button>
+    </div>
+    <div class="card"><h3 style="margin-top:0">Temas a reforzar</h3>${temas}</div>
+  `,"exam");
+  $("#retry").onclick=()=>{ view="exam"; exam=null; render();
+    setTimeout(()=>$("#startExam")?.click?.(),50);
+    // re-render setup then user clicks; simpler:
+  };
+  // fix retry
+  $("#retry").onclick=()=>{
+    const list = shuffle(DATA.questions).slice(0,20);
+    exam = { list, i:0, answers: Array(20).fill(null) };
+    view="examPlay"; render();
+  };
+}
+
+function renderErrors(){
+  const list = Object.values(S.errors).filter(e=>!e.recovered);
+  shell("Mis errores","home",`
+    <div class="card">
+      <p>Acá están las preguntas que fallaste. El sistema las vuelve a mostrar más adelante intercaladas.</p>
+      <button class="btn" id="practiceErr" ${list.length?"":"disabled"}>Practicar mis errores (${list.length})</button>
+      <div style="margin-top:12px">
+        ${list.length? list.slice(0,40).map(e=>{
+          const q=qById(e.id); if(!q) return "";
+          return `<div class="list-item"><strong>${q.pregunta}</strong>
+            <span class="chip">Tu respuesta: ${LETTERS[e.wrongChoice]} · Correcta: ${LETTERS[e.correct]} · ${topicTitle(e.tema)} · fallos: ${e.wrongCount}</span></div>`;
+        }).join("") : `<p class="empty">Todavía no hay errores. ¡Seguí practicando!</p>`}
+      </div>
+    </div>
+  `,"home");
+  $("#practiceErr")?.addEventListener("click",()=>startQuiz("all","errors"));
+}
+
+function renderWeak(){
+  const w = weakTopics();
+  shell("Temas que necesito practicar","home",`
+    <div class="card">
+      <p>Se calculan solos según tus respuestas (mín. 3 intentos y menos de 70% de aciertos).</p>
+      ${w.length? w.map(t=>`
+        <div class="list-item">
+          <strong>${t.title}</strong>
+          <span class="chip">${Math.round(t.p*100)}% aciertos · ${t.tot} respuestas</span>
+          <div class="bar-tema"><i style="width:${Math.round(t.p*100)}%"></i></div>
+        </div>`).join("") : `<p class="empty">Aún no hay temas débiles detectados. Practicá un poco más.</p>`}
+      <button class="btn" id="pracWeak">Practicar temas débiles</button>
+    </div>
+  `,"home");
+  $("#pracWeak").onclick=()=>startQuiz("all","weak");
+}
+
+function renderFlash(){
+  const cats = ["Todas", ...Array.from(new Set(DATA.flashcards.map(f=>f.cat)))];
+  let pool = DATA.flashcards;
+  if(flashCat!=="Todas") pool = pool.filter(f=>f.cat===flashCat);
+  if(S.flashIdx>=pool.length) S.flashIdx=0;
+  const f = pool[S.flashIdx] || {cat:"", frente:"Sin tarjetas", dorso:""};
+  shell("Tarjetas de memoria","home",`
+    <div class="card">
+      <div class="select-nivel" id="fcats">
+        ${cats.map(c=>`<button data-c="${c}" class="${c===flashCat?"on":""}">${c}</button>`).join("")}
+      </div>
+      <p class="chip">Tocá la tarjeta para ver la respuesta · ${pool.length? (S.flashIdx+1):0}/${pool.length}</p>
+      <div class="flash"><div class="flash-inner ${flashFlipped?"flipped":""}" id="flashCard">
+        <div class="flash-face"><div class="cat">${f.cat}</div><div class="big">${f.frente}</div><div class="chip" style="margin-top:12px">Tocar para revelar</div></div>
+        <div class="flash-face back"><div class="cat">Respuesta</div><div class="big">${f.dorso}</div></div>
+      </div></div>
+      <div class="row">
+        <button class="btn secondary" id="prevF">Anterior</button>
+        <button class="btn" id="nextF">Siguiente</button>
+      </div>
+    </div>
+  `,"home");
+  $("#fcats").onclick=e=>{
+    const b=e.target.closest("button[data-c]"); if(!b) return;
+    flashCat=b.dataset.c; S.flashIdx=0; flashFlipped=false; saveState(); render();
+  };
+  $("#flashCard").onclick=()=>{ flashFlipped=!flashFlipped; render(); };
+  $("#prevF").onclick=()=>{ S.flashIdx=(S.flashIdx-1+pool.length)%pool.length; flashFlipped=false; saveState(); render(); };
+  $("#nextF").onclick=()=>{ S.flashIdx=(S.flashIdx+1)%pool.length; flashFlipped=false; saveState(); render(); };
+}
+
+function renderProgress(){
+  const m=mastery();
+  const recent = S.history.slice(-30);
+  const recentOk = recent.filter(h=>h.ok).length;
+  const recovered = Object.values(S.errors).filter(e=>e.recovered).length;
+  const pending = Object.values(S.errors).filter(e=>!e.recovered).length;
+  const strong = strongTopics();
+  const weak = weakTopics();
+  shell("Progreso y estadísticas","home",`
+    <div class="card">
+      <div class="stats">
+        <div class="stat"><b>${S.answered}</b><small>Respondidas</small></div>
+        <div class="stat"><b>${S.correct}</b><small>Correctas</small></div>
+        <div class="stat"><b>${S.wrong}</b><small>Incorrectas</small></div>
+      </div>
+      <p style="margin:12px 0 0">Porcentaje de aciertos: <strong>${pct()}%</strong></p>
+      <p>Preguntas recuperadas: <strong>${recovered}</strong> · Pendientes de repaso: <strong>${pending}</strong></p>
+      <p>Mejor examen: <strong>${S.examBest===null?"—":S.examBest+"/10"}</strong></p>
+      <p class="chip">Últimas 30 respuestas: ${recent.length? Math.round(100*recentOk/recent.length)+"% aciertos":"sin datos"}</p>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">Temas dominados</h3>
+      ${strong.length? strong.map(t=>`<div class="list-item"><strong>${t.title}</strong><span class="chip">${Math.round(t.p*100)}%</span></div>`).join("") : `<p class="empty">Seguí practicando para dominar temas.</p>`}
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">Temas pendientes / a reforzar</h3>
+      ${weak.length? weak.map(t=>`<div class="list-item"><strong>${t.title}</strong><span class="chip">${Math.round(t.p*100)}%</span></div>`).join("") : `<p class="empty">No hay alertas ahora.</p>`}
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">Detalle por tema</h3>
+      ${DATA.theory.map(t=>{
+        const x=m[t.id];
+        return `<div class="list-item"><strong>${t.icono} ${t.titulo}</strong>
+          <span class="chip">${x.tot? Math.round(x.p*100)+"% · "+x.tot+" resp.":"Sin practicar"}</span>
+          <div class="bar-tema"><i style="width:${x.tot?Math.round(x.p*100):0}%"></i></div></div>`;
+      }).join("")}
+      <button class="btn secondary" id="reset">Borrar progreso (cuidado)</button>
+    </div>
+  `,"progress");
+  $("#reset").onclick=()=>{
+    if(confirm("¿Seguro que querés borrar todo el progreso?")){
+      S=defaultState(); saveState(); render();
+    }
+  };
+}
+
+nav.querySelectorAll("button").forEach(b=>{
+  b.onclick=()=>{
+    view=b.dataset.go;
+    quiz=null; exam=null; theoryId=null;
+    render();
+  };
+});
+
+render();
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('./sw.js').catch(function () {});
+  });
+}
+</script>
+</body>
+</html>
