@@ -8,8 +8,6 @@
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="description" content="MI FÍSICO-QUÍMICA — app educativa para estudiar desde cero"/>
 <title>MI FÍSICO-QUÍMICA</title>
-<link rel="manifest" href="manifest.json"/>
-<link rel="apple-touch-icon" href="icon.svg"/>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧪</text></svg>"/>
 <style>
 :root{
@@ -682,13 +680,6 @@ nav.querySelectorAll("button").forEach(b=>{
 });
 
 render();
-</script>
-<script>
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', function () {
-    navigator.serviceWorker.register('./sw.js').catch(function () {});
-  });
-}
 </script>
 </body>
 </html>
